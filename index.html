@@ -32,7 +32,7 @@ input,select,button{font:inherit;padding:5px 7px;border:1px solid #bbb;border-ra
 input[type=password],input[type=text]{width:100%}
 td input,td select{min-width:0;padding:3px 4px}
 button{cursor:pointer;background:#eee;min-height:38px}
-input,select{font-size:16px} /* mobile zoom rokne ke liye 16px */
+input,select{font-size:16px}
 td input,td select{min-height:42px}
 .sticky-submit{position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid #ddd;margin-top:12px}
 .sticky-submit button{width:100%;padding:12px;font-size:15px}
@@ -86,7 +86,7 @@ label{display:block;margin:9px 0 4px;font-weight:600;font-size:12px}
   .row .grow{min-width:120px}
 }
 
-
+.emptycell{background:#fde8e8!important;outline:1px solid #f5b5b5}.changedcell{background:#fff3a8!important;font-weight:700}.master-note{font-size:12px}.mtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mtabs button.on{background:#111;color:#fff}
 /* ===== VR ONE modern ===== */
 .vrone-splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(900px 500px at 50% -10%,#1e3a8a,transparent),linear-gradient(160deg,#050816,#0f172a 55%,#0b3b2e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;transition:opacity .45s,visibility .45s}
 .vrone-splash.hide{opacity:0;visibility:hidden}
@@ -306,9 +306,87 @@ button.p{background:var(--ac)}button.g{background:#16a34a;border-color:#16a34a}b
   .ft.fit td.k-cur::before{color:#ea580c}
 }
 
-/* Variance 5L se zyada - SIRF Variance wali value laal me blink, baaki sab normal */
+/* Variance 0 se zyada - SIRF Variance wali value laal me blink */
 @keyframes blinkRed{ 0%,100%{opacity:1} 50%{opacity:.25} }
 td.alert-var-cell{ color:#D80000 !important; font-weight:800; animation:blinkRed 1s infinite; }
+
+/* cluster + custom columns on phone cards */
+@media (max-width:600px) and (orientation:portrait){
+ .ft.fit td.k-cluster{order:9;grid-column:1/5}
+ .ft.fit td.k-xc{order:11;grid-column:1/5}
+ .ft.fit td.k-remark{order:12}
+}
+
+/* --- Tech view fixes: grid lines, one scroller, compact header, mobile --- */
+.tw{overflow-x:auto!important;overflow-y:auto!important}
+.tw table{border-collapse:collapse!important;border:1px solid #94a3b8!important;table-layout:auto!important}
+.tw th,.tw td{border:1px solid #cbd5e1!important;padding:6px 6px!important;vertical-align:middle;white-space:normal!important;word-break:break-word}
+.tw thead th{background:#e2e8f0!important;color:#0f172a!important;font-size:12px!important;line-height:1.25;position:sticky;top:0;z-index:1}
+.tw tbody td{font-size:12.5px}
+.tw td.lockedcell{background:#f1f5f9!important;color:#334155}
+.tw input,.tw select{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:640px){ .tw th,.tw td{padding:5px 4px!important;font-size:11px!important} .tw thead th{font-size:11px!important} header{font-size:14px!important} .wrap{padding:8px!important} }
+
+/* ONLY Master table headings: horizontal, no vertical letters */
+.tw-master{overflow-x:auto!important;overflow-y:auto!important;display:block!important}
+.tw-master table{display:table!important;width:max-content!important;min-width:100%!important;table-layout:auto!important;border-collapse:collapse!important}
+.tw-master th{writing-mode:horizontal-tb!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;min-width:120px!important;max-width:240px!important;font-size:12px!important;line-height:1.35!important;text-align:left!important;padding:8px 8px!important;vertical-align:bottom!important;background:#e2e8f0!important;color:#0f172a!important;border:1px solid #cbd5e1!important}
+.tw-master td{white-space:normal!important;word-break:normal!important;overflow-wrap:break-word!important;min-width:120px!important;max-width:240px!important;font-size:12.5px!important;padding:6px 8px!important;vertical-align:top!important;border:1px solid #e2e8f0!important}
+.tw-master th:nth-child(2),.tw-master td:nth-child(2){min-width:170px!important}
+.tw-master thead th{position:sticky!important;top:0!important;z-index:2!important}
+@media(max-width:640px){ .tw-master th,.tw-master td{font-size:11px!important;min-width:105px!important} }
+
+/* ONLY Column Rights - compact, one line per row */
+.cr-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:8px}
+table.cr-tbl{table-layout:fixed!important;width:100%!important;min-width:780px;border-collapse:collapse!important;background:#fff}
+.cr-tbl th,.cr-tbl td{padding:3px 6px!important;font-size:12px!important;line-height:1.3!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;vertical-align:middle!important}
+.cr-tbl thead th{background:#e2e8f0!important;color:#111!important}
+.cr-tbl tbody tr:nth-child(even) td{background:#f8fafc!important}
+.cr-tbl th:nth-child(1),.cr-tbl td:nth-child(1){width:34px!important;text-align:center!important}
+.cr-tbl th:nth-child(2),.cr-tbl td:nth-child(2){width:28%!important}
+.cr-tbl th:nth-child(3),.cr-tbl td:nth-child(3){width:20%!important}
+.cr-tbl th:nth-child(4),.cr-tbl td:nth-child(4){width:15%!important}
+.cr-tbl th:nth-child(5),.cr-tbl td:nth-child(5){width:14%!important}
+.cr-tbl th:nth-child(6),.cr-tbl td:nth-child(6){width:92px!important;text-align:center!important}
+.cr-tbl label.cr-r{display:inline-flex!important;align-items:center!important;gap:4px!important;white-space:nowrap!important;font-weight:600!important;cursor:pointer!important}
+.cr-tbl label.cr-h{display:inline-flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;font-weight:700!important;cursor:pointer!important}
+.cr-tbl input[type=radio]{margin:0!important;accent-color:#2563eb}
+.cr-tbl input[type=checkbox]{margin:0!important;accent-color:#2563eb}
+.cr-tbl button.cr-mv{min-height:22px!important;height:22px!important;padding:0 8px!important;font-size:12px!important;line-height:1!important}
+.cr-tbl td small{color:#64748b!important}
+
+/* ONLY Messages / Notifications */
+.nt-bell{position:relative!important;min-height:30px!important;height:30px!important;padding:0 8px!important;font-size:16px!important;line-height:1!important;background:#1f2937!important;color:#fff!important;border:1px solid #374151!important;margin-right:8px!important;cursor:pointer}
+.nt-badge{position:absolute!important;top:-7px!important;right:-5px!important;background:#dc2626!important;color:#fff!important;border-radius:10px!important;font-size:11px!important;line-height:1!important;padding:2px 5px!important;font-weight:700!important}
+.nt-panel{position:fixed!important;top:52px!important;right:10px!important;width:min(430px,94vw)!important;max-height:82vh!important;overflow:auto!important;background:#fff!important;color:#111!important;border:1px solid #cbd5e1!important;border-radius:10px!important;box-shadow:0 12px 30px rgba(0,0,0,.25)!important;padding:12px!important;z-index:9999!important;text-align:left!important}
+.nt-item{border:1px solid #e2e8f0!important;border-radius:8px!important;padding:8px 10px!important;margin:8px 0!important;cursor:pointer!important;background:#fff!important}
+.nt-item.un{background:#fff7ed!important;border-color:#fdba74!important}
+.nt-new{background:#dc2626!important;color:#fff!important;font-size:10px!important;font-weight:700!important;border-radius:10px!important;padding:2px 7px!important}
+.nt-text{font-size:13px!important;margin:4px 0!important;white-space:pre-wrap!important;word-break:break-word!important}
+.nt-reply{border-left:3px solid #2563eb!important;padding:4px 8px!important;margin:6px 0 6px 6px!important;background:#f8fafc!important;font-size:12px!important;white-space:pre-wrap!important;word-break:break-word!important}
+.nt-detail{margin-top:8px!important;border-top:1px dashed #cbd5e1!important;padding-top:8px!important}
+
+/* ONLY Tech-wise Variance Bar Chart */
+.var-dash-head{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin:0 0 10px}
+.var-dash-head b{font-size:16px}
+.var-dash{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:700px){ .var-dash{grid-template-columns:1fr} }
+.var-panel{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fff}
+.var-panel.high{border-top:4px solid #dc2626}
+.var-panel.low{border-top:4px solid #16a34a}
+.var-panel h2{font-size:14px!important;margin:0 0 6px!important}
+.tchart{display:flex;align-items:flex-end;gap:6px;height:230px;padding:6px 2px 0;border-bottom:2px solid #cbd5e1}
+.tcol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.tmedal{font-size:22px;line-height:1;display:block}
+.tmedal::before{content:'';display:block;width:2px;height:12px;background:#94a3b8;margin:0 auto 1px}
+.tmedal.empty{height:22px}
+.tmedal.empty::before{display:none}
+.tval{font-weight:800;font-size:11px;white-space:nowrap;margin:2px 0}
+.tbar{width:100%;max-width:46px;border-radius:6px 6px 0 0;background:#dc2626;min-height:6%}
+.var-panel.low .tbar{background:#16a34a}
+.tname{font-size:11px;font-weight:700;text-align:center;line-height:1.25;word-break:break-word;margin-top:6px;min-height:26px}
+.tsites{font-size:10px;color:#64748b}
+.var-panel.low .tsites{font-size:12px!important;font-weight:800!important;color:#166534!important}
 </style>
 </head>
 <body><div class="vrone-splash" id="splash"><div class="vrone-name">VR <span>ONE</span></div><div class="gold-line"></div><div class="vrone-sub">Energy Department</div></div>
@@ -335,7 +413,7 @@ function cardDisp(c){
   if((m=/(\d+)$/.exec(c))) return ('0000'+m[1]).slice(-4);
   return c.slice(-4);
 }
-var CW={indus:15,site:26,stock:8,card:8,cur:9,req:8,hrs:9,avg:9,tech:11,date:9,remark:14,status:10};
+var CW={indus:15,site:26,stock:8,card:8,cur:9,req:8,hrs:9,avg:9,tech:11,cluster:10,x:12,date:9,remark:14,status:10};
 function cg(keys){
   var t=0; keys.forEach(function(k){ t+=(CW[k]||9); });
   return '<colgroup>'+keys.map(function(k){ return '<col style="width:'+(((CW[k]||9)*100)/t).toFixed(2)+'%">'; }).join('')+'</colgroup>';
@@ -344,8 +422,8 @@ function qq(s){ return "'" + s + "'"; }
 var filters={}, adminTab='data', pendingOtp=null, otpPhone='';
 
 var BASECOLS=[['indus','ID'],['site','Site Name'],['stock','FS Stock'],['card','Card No'],
-  ['cur','SNMP Stock'],['req','Diesel Req.'],['hrs','SNMP DG RH'],['avg','Avg SNMP RH'],['tech','Tech']];
-var ALLVIS={indus:1,site:1,stock:1,card:1,cur:1,req:1,hrs:1,avg:1,tech:1,remark:1};
+  ['cur','SNMP Stock'],['req','Diesel Req.'],['hrs','SNMP DG RH'],['avg','Avg SNMP RH'],['tech','Tech'],['cluster','Cluster']];
+var ALLVIS={indus:1,site:1,stock:1,card:1,cur:1,req:1,hrs:1,avg:1,tech:1,cluster:1,remark:1};
 
 var mem={};
 var store={
@@ -354,12 +432,12 @@ var store={
   del:function(k){ try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; } }
 };
 
-
 function fmtStockDate(iso){ if(!iso) return ''; var m={'01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'May','06':'Jun','07':'Jul','08':'Aug','09':'Sep','10':'Oct','11':'Nov','12':'Dec'}; var a=String(iso).split('-'); if(a.length===3) return a[2]+'-'+(m[a[1]]||a[1])+'-'+a[0]; return iso; }
 function stockBanner(){ if(session && session.role==='filler') return ''; if(!db.stockDate) return ''; return '<div class="stockbar"><span>📅 Stock Date: '+esc(fmtStockDate(db.stockDate))+'</span></div>'; }
-function techSummary(card){
+function techSummary(cards,T){
+  cards=[].concat(cards);
   var map={}, total=0, filled=0;
-  db.sites.filter(function(s){return s.card===card;}).forEach(function(s){
+  db.sites.filter(function(s){return cards.indexOf(s.card)>-1&&(!T||nkey(s.tech)===T);}).forEach(function(s){
     var k=firstName(s.tech)||'Technician';
     if(!map[k]) map[k]={qty:0,sites:0,filled:0};
     map[k].sites++;
@@ -369,12 +447,14 @@ function techSummary(card){
   return {html:rows||'<div class="msg i">No qty selected yet.</div>', total:total, filled:filled};
 }
 function openSubmitModal(){
-  var s=techSummary(session.card);
+  var s=techSummary(myCards(),session&&session.tech);
   var m='<div class="modal-bg" id="submitModal"><div class="modal"><h2 style="margin:0 0 4px">Are you sure to Submit?</h2><p class="small" style="margin:0 0 10px">After Submit, it will be locked for today. No edit.</p>'+stockBanner()+s.html+'<div class="sumtotal"><span>Total Diesel Qty</span><span>'+s.total+' L</span></div><div class="row" style="margin-top:14px"><button style="flex:1" onclick="closeSubmitModal()">Cancel</button><button class="g" style="flex:1" onclick="confirmSubmit()">✅ Yes, Submit &amp; Lock for the Day</button></div></div></div>';
   document.body.insertAdjacentHTML('beforeend', m);
 }
 function closeSubmitModal(){ var e=document.getElementById('submitModal'); if(e) e.remove(); }
-function confirmSubmit(){ closeSubmitModal(); db.users[session.card].submitted=true; store.set(KEY,JSON.stringify(db)); remotePut('users/'+encodeURIComponent(session.card)+'/submitted',true); render(); }
+function confirmSubmit(){ closeSubmitModal();
+  if(session&&session.tech){ if(!db.techSub) db.techSub={}; db.techSub[session.tech]=1; store.set(KEY,JSON.stringify(db)); remotePut('techSub/'+encodeURIComponent(session.tech),1); render(); return; }
+  myCards().forEach(function(c){ db.users[c].submitted=true; remotePut('users/'+encodeURIComponent(c)+'/submitted',true); }); store.set(KEY,JSON.stringify(db)); render(); }
 function seed(){
   var raw=[
     ['IN-1016864','Prakash Nagar',27,'OTCINDUSRAJ15',55,'ok',8.5,0.24,'Kanahya lal Gupta'],
@@ -385,10 +465,10 @@ function seed(){
     ['IN-1030378','Kesarganj',91,'RAJ454204',80,'Not OK',14.3,0.40,'Ranjeet Jat']
   ];
   var sites=raw.map(function(a){
-    return {indus:a[0],site:a[1],stock:a[2],card:a[3],cur:a[4],req:a[5],hrs:a[6],avg:a[7],tech:a[8],vals:{},remark:''};
+    return {indus:a[0],site:a[1],stock:a[2],card:a[3],cur:a[4],req:a[5],hrs:a[6],avg:a[7],tech:a[8],cluster:'',vals:{},x:{},xo:{},remark:''};
   });
   return {stockDate:'2026-11-13',admin:{password:'Admin@123',phone:'9649990010'},
-    vis:JSON.parse(JSON.stringify(ALLVIS)),
+    vis:JSON.parse(JSON.stringify(ALLVIS)),cols:[],
     dates:[{label:'12-N',editable:true,vis:true},{label:'13-N',editable:true,vis:true},{label:'14-N',editable:false,vis:true}],
     sites:sites, users:{}};
 }
@@ -400,15 +480,23 @@ function load(){
   if(!d.viewer||!d.viewer.password) d.viewer={username:'JITENDRA',password:'Jitendra@123'};
   if(!d.stockDate) d.stockDate='2026-11-13';
   if(!d.vis){ d.vis=JSON.parse(JSON.stringify(ALLVIS)); }
+  if(!d.cols) d.cols=[]; if(d.vis.cluster===undefined) d.vis.cluster=1;
+  d.sites.forEach(function(x){ x.x=x.x||{}; x.xo=x.xo||{}; });
   (d.dates||[]).forEach(function(x){ if(x.vis===undefined) x.vis=true; });
   d.sites.forEach(function(s){ if(!d.users[s.card]) d.users[s.card]={password:last4(s.card),mustChange:true,submitted:false}; });
+  ensureTechUsers(d);
+  if(!d.notifs) d.notifs=[];
+  if(!d.teamUsers) d.teamUsers=[];
+  applyColOrder(d);
+  d.cols=(d.cols||[]).filter(function(c){ return String(c.label||'').toLowerCase().trim()!=='new column'; });
+  (d.sites||[]).forEach(function(s){ s.master=s.master||{}; s.mo=s.mo||{}; if(!s.master.indus) s.master.indus=s.indus; if(!s.master.site) s.master.site=s.site; if(!s.master.tech) s.master.tech=s.tech; if(!s.master.cluster) s.master.cluster=s.cluster||''; if(!s.master.card) s.master.card=s.card; }); masterRights.call?null:null; if(!d.masterRights) d.masterRights={};
   store.set(KEY,JSON.stringify(d));
   return d;
 }
 var db=load();
 var session=null;
 try{ session=JSON.parse(store.get(SKEY)||'null'); }catch(e){}
-var DB_URL='https://vrpower-diesel-default-rtdb.asia-southeast1.firebasedatabase.app';  /* <-- yahan Firebase Realtime Database ka URL paste karein, jaise https://vrpower-diesel-default-rtdb.firebaseio.com */
+var DB_URL='https://vrpower-diesel-default-rtdb.asia-southeast1.firebasedatabase.app';
 var pending=0, lastRemote=null;
 function remotePut(path,v){
   if(!DB_URL) return;
@@ -416,14 +504,24 @@ function remotePut(path,v){
   var done=function(){ pending=Math.max(0,pending-1); };
   fetch(DB_URL.replace(/\/$/,'')+'/db'+(path?'/'+path:'')+'.json',{method:'PUT',body:JSON.stringify(v)}).then(done).catch(done);
 }
+function applyColOrder(d){ if(!d||!d.masterColOrder||!d.masterColOrder.length) return; var ord={}; d.masterColOrder.forEach(function(k,i){ ord[k]=i; }); MASTER_COLS.sort(function(a,b){ return ((ord[a.key]==null?9999:ord[a.key])-(ord[b.key]==null?9999:ord[b.key])); }); }
 function norm(d){
   d.sites=(d.sites||[]).filter(function(x){return x;});
+  d.cols=(d.cols||[]).filter(function(c){ return String(c.label||'').toLowerCase().trim()!=='new column'; });
   d.sites.forEach(function(x){ x.vals=x.vals||{}; if(x.remark==null) x.remark=''; });
   d.users=d.users||{};
   if(!d.viewer||!d.viewer.password) d.viewer={username:'JITENDRA',password:'Jitendra@123'};
   if(!d.stockDate) d.stockDate='2026-11-13'; d.dates=d.dates||[];
   d.dates.forEach(function(x){ if(x.vis===undefined) x.vis=true; });
   if(!d.vis) d.vis=JSON.parse(JSON.stringify(ALLVIS));
+  d.cols=(d.cols||[]).filter(function(x){return x;});
+  if(d.vis.cluster===undefined) d.vis.cluster=1;
+  d.sites.forEach(function(x){ x.x=x.x||{}; x.xo=x.xo||{}; });
+  ensureTechUsers(d);
+  (d.sites||[]).forEach(function(s){ s.master=s.master||{}; s.mo=s.mo||{}; }); if(!d.masterRights) d.masterRights={};
+  if(!d.notifs) d.notifs=[];
+  if(!d.teamUsers) d.teamUsers=[];
+  applyColOrder(d);
   return d;
 }
 function save(){ store.set(KEY,JSON.stringify(db)); remotePut('',db); }
@@ -452,18 +550,43 @@ function esc(v){
   });
 }
 function firstName(t){ return String(t==null?'':t).trim().split(/\s+/)[0]||''; }
+
+/* ===== Technician logins ===== */
+function nkey(t){ return String(t==null?'':t).trim().toLowerCase().replace(/[.#$\/\[\]]/g,'').replace(/\s+/g,' '); }
+function ensureTechUsers(d){
+  d=d||db; if(!d.techUsers) d.techUsers={};
+  var names={}, keys=[], byFirst={};
+  d.sites.forEach(function(s){ var k=nkey(s.tech); if(k&&!names[k]){ names[k]=String(s.tech).trim(); keys.push(k); } });
+  keys.forEach(function(k){ var f=k.split(' ')[0]; byFirst[f]=(byFirst[f]||0)+1; });
+  keys.forEach(function(k){
+    var t=d.techUsers[k]||(d.techUsers[k]={}), f=k.split(' ')[0];
+    t.name=names[k];
+    if(!t.username){
+      var un=(byFirst[f]>1)?k.replace(/\s+/g,''):f;
+      for(var o in d.techUsers){ if(o!==k&&String(d.techUsers[o].username).toLowerCase()===un.toLowerCase()){ un=k.replace(/\s+/g,''); break; } }
+      t.username=un;
+    }
+    if(!t.password) t.password=f.slice(0,3);
+  });
+}
+function techNames(){ ensureTechUsers(); return Object.keys(db.techUsers).sort(); }
+function techCards(k){ var seen={},out=[]; db.sites.forEach(function(s){ if(nkey(s.tech)===k&&!seen[s.card]){ seen[s.card]=1; if(cardVisOf(s.card)) out.push(s.card); } }); return out; }
+function myCards(){ var T=session&&session.tech; return T?techCards(T):(session&&cardVisOf(session.card)?[session.card]:[]); }
+function changeTechPw(){
+  var a=prompt('New password (min 3):'); if(!a||a.length<3) return;
+  var b=prompt('Enter again:'); if(a!==b) return alert('Passwords do not match');
+  var t=db.techUsers[session.tech]; t.password=a; store.set(KEY,JSON.stringify(db));
+  remotePut('techUsers/'+encodeURIComponent(session.tech),t); alert('Password changed');
+}
+
 function varianceOf(s){
   var fs=parseFloat(s.stock), sn=parseFloat(s.cur);
   var hasFs=!isNaN(fs), hasSn=!isNaN(sn);
-  // Negative stock ko 0 mano - negative Variance kabhi nahi aayegi
   if(hasFs) fs=Math.max(0, fs); else fs=NaN;
   if(hasSn) sn=Math.max(0, sn); else sn=NaN;
   hasFs=!isNaN(fs); hasSn=!isNaN(sn);
-  // Variance = SNMP - Fuel Sensor (kami). Fuel Sensor zyada ho to 0.
-  // Decimal ke baad ki value nahi - hamesha round integer
   if(hasFs&&hasSn) return Math.max(0, Math.round(sn-fs));
   if(!hasFs&&hasSn) return Math.max(0, Math.round(sn));
-  // Sirf Fuel Sensor hai, SNMP nahi - compare karne ko kuch nahi, variance 0
   return 0;
 }
 function cellFor(key,s){
@@ -505,11 +628,19 @@ function doLogin(){
     var vp=(db.viewer&&db.viewer.password)||'Jitendra@123'; if(p!==vp) return render('Incorrect viewer password');
     session={role:'viewer'}; store.set(SKEY,JSON.stringify(session)); render(); return;
   }
+  var _tm=null; (db.teamUsers||[]).forEach(function(x){ if(String(x.username).toLowerCase()===u.toLowerCase()) _tm=x; });
+  if(_tm){ if(_tm.password!==p) return render('Incorrect team password'); session={role:'viewer',team:_tm.username}; store.set(SKEY,JSON.stringify(session)); render(); return; }
   if(u.toUpperCase()==='ADMIN'){
     if(p!==db.admin.password) return render('Incorrect admin password');
     session={role:'admin'}; store.set(SKEY,JSON.stringify(session)); render();
     return;
   }
+  ensureTechUsers();
+  for(var tk in db.techUsers){ var tu=db.techUsers[tk];
+    if(String(tu.username).toLowerCase()===u.toLowerCase()){
+      if(tu.password!==p) return render('Incorrect password');
+      session={role:'tech',card:(techCards(tk)[0]||''),tech:tk}; store.set(SKEY,JSON.stringify(session)); render(); return;
+    } }
   var card=null;
   for(var c in db.users){ if(c.toUpperCase()===u.toUpperCase()){ card=c; break; } }
   if(!card) return render('Card number not registered');
@@ -520,7 +651,7 @@ function verifyOtp(){
   if(document.getElementById('o').value.trim()!==pendingOtp){ document.getElementById('app').innerHTML=otpView('Incorrect OTP'); return; }
   pendingOtp=null; session={role:'admin'}; store.set(SKEY,JSON.stringify(session)); render();
 }
-function logout(){ welcomed=false; fq=''; vq=''; session=null; store.del(SKEY); filters={}; render(); }
+function logout(){ showTechPw=0; welcomed=false; fq=''; vq=''; session=null; store.del(SKEY); filters={}; render(); }
 
 function uvals(sites,key){
   var seen={},out=[];
@@ -563,81 +694,176 @@ function filterFiller(v){
     r[k].hidden=!ok;
   }
 }
-function fillerView(card){
-  var u=db.users[card];
-  var rows=db.sites.map(function(s,i){ return {s:s,i:i}; }).filter(function(o){ return o.s.card===card; });
-  var frozen=u.submitted;
 
+/* ===== custom column helpers ===== */
+function xAllowed(c,s){ var t=c.techs||[]; return !t.length||t.indexOf(nkey(s.tech))>-1; }
+function xChanged(s,k){ return !!(s.xo&&(k in s.xo)&&String(s.xo[k])!==String(s.x&&s.x[k]!=null?s.x[k]:'')); }
+function setX(i,k,v){
+  var s=db.sites[i]; s.x=s.x||{}; s.xo=s.xo||{};
+  if(!(k in s.xo)) s.xo[k]=s.x[k]||'';
+  s.x[k]=v; store.set(KEY,JSON.stringify(db));
+  remotePut('sites/'+i+'/x/'+k,v); remotePut('sites/'+i+'/xo/'+k,s.xo[k]);
+}
+function xInput(c,i,v){
+  var h='onchange="setX('+i+','+qq(c.key)+',this.value)"';
+  if(c.type==='select'){
+    var list=String(c.options||'').split(',').map(function(t){return t.trim();}).filter(Boolean);
+    if(v&&list.indexOf(v)<0) list.push(v);
+    return '<select '+h+'><option value=""></option>'+list.map(function(t){ return '<option'+(t===v?' selected':'')+'>'+esc(t)+'</option>'; }).join('')+'</select>';
+  }
+  return '<input '+(c.type==='number'?'type="number" inputmode="decimal" ':'')+'maxlength="60" value="'+esc(v)+'" '+h+'>';
+}
+
+
+
+/* ===== TECH VIEW (sirf dekhne ke liye) ===== */
+var techTab='diesel';
+function techDieselView(){ var T=session&&session.tech; var rows=db.sites.filter(function(s){ return !T||nkey(s.tech)===T; }).filter(function(s){ return !techDieselFilter|| (s.site+' '+s.indus).toLowerCase().indexOf(techDieselFilter.toLowerCase())>-1; }); var totFS=0,totSN=0,totVar=0,nVar=0; rows.forEach(function(s){ var fs=parseFloat(s.stock), sn=parseFloat(s.cur); if(!isNaN(fs))totFS+=fs; if(!isNaN(sn))totSN+=sn; if(!isNaN(fs)&&!isNaN(sn)){ totVar+=Math.max(0,sn-fs); nVar++; } }); var body=rows.map(function(s){ var fs=parseFloat(s.stock), sn=parseFloat(s.cur); var vr=(!isNaN(fs)&&!isNaN(sn))?Math.max(0,Math.round((sn-fs)*100)/100):''; var vc=(vr===''||vr<=0?'':' class="alert-var-cell"'); return '<tr><td data-label="ID">'+esc(s.indus)+'</td><td data-label="Site Name">'+esc(s.site)+'</td><td data-label="Fuel Sensor Stock">'+esc(s.stock)+'</td><td data-label="SNMP Stock">'+esc(s.cur)+'</td><td data-label="Variance (SNMP - FS)"'+vc+'>'+(vr===''?'':vr)+'</td><td data-label="Tech">'+esc(s.tech)+'</td></tr>'; }).join(''); return '<div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Search: Site / ID" value="'+esc(techDieselFilter)+'" oninput="techDieselFilter=this.value;render()"><span class="badge">'+rows.length+' sites</span><span class="badge">FS Total: '+totFS+'</span><span class="badge">SNMP Total: '+totSN+'</span><span class="badge">Variance Total: '+totVar+'</span></div><div class="tw"><table><thead class="nofilter"><tr><th>ID</th><th>Site Name</th><th>Fuel Sensor Stock</th><th>SNMP Stock</th><th>Variance</th><th>Tech</th></tr></thead><tbody>'+(body||'<tr><td colspan="6">No sites</td></tr>')+'</tbody></table></div>'; }
+var techDieselFilter='';
+function techView(){ var T=session&&session.tech; var tabs='<div class="tabs"><button class="'+(techTab==='diesel'?'on':'')+'" onclick="techTab=\'diesel\';render()">⛽ Diesel</button><button class="'+(techTab==='master'?'on':'')+'" onclick="techTab=\'master\';render()">📋 Master Data</button></div>'; var head='<div class="row" style="margin-bottom:10px"><span style="flex:1"></span><button onclick="showTechPw=1;render()">🔑 Change Your Password</button><button class="d" onclick="logout()">Logout</button></div>'+techPwCard(); if(techTab==='master'){ return head+tabs+masterTechView(); } return head+tabs+techDieselView(); }
+/* ===== STANDARD MASTER (EB + Diesel) ===== */
+var fillerTab='diesel', masterTechFilter='', masterAdminFilter='';
+var MASTER_COLS=[
+ {key:'indus',label:'INDUS ID',group:'Site'}, {key:'site',label:'Site Name',group:'Site'},
+ {key:'address',label:'Address',group:'Site'}, {key:'district',label:'District',group:'Site'},
+ {key:'cluster',label:'Cluster',group:'Site'}, {key:'ome_cluster',label:'OME Cluster',group:'Site'},
+ {key:'aom_location',label:'AOM Loc.',group:'Site'}, {key:'ome_name',label:'OME Name',group:'Site'},
+ {key:'xcoord',label:'X',group:'Site'}, {key:'ycoord',label:'Y',group:'Site'},
+ {key:'operator',label:'Operator',group:'Site'}, {key:'tenants',label:'Tenants',group:'Site'},
+ {key:'site_type',label:'Site Type',group:'Site'}, {key:'site_status',label:'Site Status',group:'Site'},
+ {key:'urban_rural',label:'Urban/Rural',group:'Site'}, {key:'chronic',label:'Chronic',group:'Site'},
+ {key:'tech',label:'Tech Name',group:'Team'}, {key:'tech_mobile',label:'Tech Mobile',group:'Team'},
+ {key:'fse',label:'FSE',group:'Team'}, {key:'fse_mobile',label:'FSE Mobile',group:'Team'},
+ {key:'supervisor',label:'Supervisor',group:'Team'}, {key:'aom',label:'AOM Name',group:'Team'},
+ {key:'aom_contact',label:'AOM Contact',group:'Team'},
+ {key:'eb_status',label:'EB Status',group:'EB'}, {key:'eb_kno',label:'EB K-Number',group:'EB'},
+ {key:'eb_meter_status',label:'EB Meter Status',group:'EB'}, {key:'eb_meter_type',label:'EB Meter Type',group:'EB'},
+ {key:'eb_fault',label:'EB Fault',group:'EB'}, {key:'eb_fault_date',label:'EB Fault Date',group:'EB'},
+ {key:'eb_theft',label:'EB Theft',group:'EB'}, {key:'eb_theft_by',label:'Theft By',group:'EB'},
+ {key:'eb_theft_loc',label:'EB Theft Location',group:'EB'}, {key:'vcr',label:'VCR (Theft - 135)',group:'EB'},
+ {key:'eb_super_tf',label:'Super TF',group:'EB'}, {key:'connection',label:'Connection',group:'EB'},
+ {key:'sanction_load',label:'Sanction Load',group:'EB'}, {key:'eb_avail',label:'EB Avail. (Hrs)',group:'EB'},
+ {key:'tf_status',label:'Transformer Status',group:'EB'}, {key:'tf_capacity',label:'TF Capacity',group:'EB'},
+ {key:'feeder11',label:'11kV Feeder',group:'EB'}, {key:'feeder33',label:'33kV Feeder',group:'EB'},
+ {key:'feeder220',label:'220kV Feeder',group:'EB'}, {key:'aen_office',label:'AEN Office',group:'EB'},
+ {key:'aro_no',label:'ARO No.',group:'EB'}, {key:'jen_no',label:'JEN No.',group:'EB'},
+ {key:'aen_no',label:'AEN No.',group:'EB'}, {key:'xen_office',label:'XEN Office',group:'EB'},
+ {key:'xen_no',label:'XEN No.',group:'EB'}, {key:'se_office',label:'SE Office',group:'EB'},
+ {key:'se_no',label:'SE No.',group:'EB'}, {key:'sdo',label:'SDO Code',group:'EB'},
+ {key:'billing_cycle',label:'Billing Cycle',group:'EB'}, {key:'bill_online',label:'Bill Online Register Status',group:'EB'},
+ {key:'meter_loc',label:'Meter Location',group:'EB'}, {key:'smart_meter',label:'Smart Meter Status',group:'EB'},
+ {key:'smart_link',label:'Smart Meter Link',group:'EB'},
+ {key:'dg',label:'DG / Non-DG',group:'DG',type:'select',options:'DG,Non-DG'},
+ {key:'dg_make_a',label:'DG Make (A)',group:'DG'}, {key:'dg_cap_a',label:'DG Cap (A)',group:'DG'},
+ {key:'dg_tank_a',label:'DG Tank (A)',group:'DG'}, {key:'dg_make_b',label:'DG Make (B)',group:'DG'},
+ {key:'dg_cap_b',label:'DG Cap (B)',group:'DG'}, {key:'dg_tank_b',label:'DG Tank (B)',group:'DG'},
+ {key:'solar',label:'Solar / Non-Solar',group:'DG'}, {key:'ac',label:'AC (Y/N)',group:'DG'},
+ {key:'tcu',label:'TCU',group:'DG'}, {key:'mcu',label:'MCU',group:'DG'},
+ {key:'bb_a',label:'BB Cap (A)',group:'DG'}, {key:'bb_b',label:'BB Cap (B)',group:'DG'},
+ {key:'filler',label:'Filler Name',group:'DG'}, {key:'filler_mobile',label:'Filler Mobile',group:'DG'},
+ {key:'fleet_card',label:'Fleet Card No.',group:'DG'}, {key:'fleet_short',label:'Fleet Short Code',group:'DG'},
+ {key:'old_card',label:'Old Card',group:'DG'}, {key:'new_card',label:'New Card',group:'DG'},
+ {key:'card_vehicle',label:'Card Vehicle',group:'DG'},
+ {key:'card',label:'Card No',group:'Site'}, {key:'eb_remark',label:'EB Remark',group:'Site'},
+ {key:'remark2',label:'General Remark',group:'Site'}
+];
+function masterRights(){ if(!db.masterRights) db.masterRights={}; MASTER_COLS.forEach(function(c){ if(!db.masterRights[c.key]) db.masterRights[c.key]={vis:1,edit:(c.key==='dg'?1:0),adminEdit:1}; }); return db.masterRights; }
+function mVal(s,k){ if(s.master&&s.master[k]!=null&&String(s.master[k])!=='') return String(s.master[k]); var base={indus:s.indus,site:s.site,tech:s.tech,cluster:s.cluster||'',card:s.card,dg:s.dgStatus||''}; return base[k]!=null?String(base[k]):''; }
+function mChanged(s,k){ return !!(s.mo&&(k in s.mo)&&String(s.mo[k])!==mVal(s,k)); }
+function mIsEmpty(s,k){ return mVal(s,k).trim()===''; }
+function setMaster(i,k,v,byAdmin){ var s=db.sites[i]; s.master=s.master||{}; s.mo=s.mo||{}; if(!(k in s.mo)) s.mo[k]=s.master[k]||''; s.master[k]=v; if(k==='indus')s.indus=v; if(k==='site')s.site=v; if(k==='tech')s.tech=v; if(k==='cluster')s.cluster=v; if(k==='card')s.card=v; if(k==='dg')s.dgStatus=v; save(); }
+function setMasterRight(k,f,v){ masterRights()[k][f]=v?1:0; save(); render(); }
+function masterColsForTech(){ var r=masterRights(); return MASTER_COLS.filter(function(c){ if(c.key==='tech'&&(session&&(session.tech||session.role==='tech'))) return false; return r[c.key].vis; }); }
+function masterCellHtml(s,i,c,canEdit,frozen,lockFilled){ var v=mVal(s,c.key); var cls=(mChanged(s,c.key)?'changedcell ':'')+(mIsEmpty(s,c.key)?'emptycell':''); if(lockFilled&&v.trim()!==''&&c.key!=='dg') return '<td class="'+cls+' lockedcell" data-label="'+esc(c.label)+'" title="Standard value - locked">'+esc(v)+'</td>'; if(frozen||!canEdit) return '<td class="'+cls+'" data-label="'+esc(c.label)+'">'+esc(v)+'</td>'; if(c.type==='select'){ var opts=String(c.options).split(','); return '<td class="'+cls+'" data-label="'+esc(c.label)+'"><select onchange="setMaster('+i+','+qq(c.key)+',this.value);this.parentElement.className=(this.value!==\''+esc(v).replace(/'/g,"\\'")+'\'?\'changedcell\':\'\')">'+[''].concat(opts).map(function(o){ return '<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'; }).join('')+'</select></td>'; } return '<td class="'+cls+'" data-label="'+esc(c.label)+'"><input value="'+esc(v)+'" onchange="setMaster('+i+','+qq(c.key)+',this.value)"></td>'; }
+function masterTechView(){ var T=session&&session.tech; var rows=db.sites.map(function(s,i){return{s:s,i:i};}).filter(function(o){ return (!T||nkey(o.s.tech)===T)&&(!masterTechFilter|| (o.s.site+' '+o.s.indus+' '+o.s.tech).toLowerCase().indexOf(masterTechFilter.toLowerCase())>-1); }); var cols=masterColsForTech(); var frozen=T?!!(db.techSub&&db.techSub[T]):false; var r=masterRights(); var head=cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join(''); var body=rows.map(function(o){ var cells=cols.map(function(c){ return masterCellHtml(o.s,o.i,c,(session&&session.role==='viewer')?false:(!!r[c.key].edit&&!frozen),frozen,true); }).join(''); return '<tr>'+cells+'</tr>'; }).join(''); var changed=0, empty=0; rows.forEach(function(o){ cols.forEach(function(c){ if(mChanged(o.s,c.key))changed++; if(mIsEmpty(o.s,c.key))empty++; }); }); if(session&&session.role==='tech'){ return '<div class="row" style="margin-bottom:10px"><span class="badge">'+rows.length+' sites</span><span class="badge no">'+empty+' Empty cells (red)</span><span style="background:#fff3a8;padding:2px 7px;border-radius:20px;font-size:11px">'+changed+' Changed (yellow)</span></div>'+(frozen?'<div class="msg o">Submitted - Master edit is locked. 🔒</div>':'')+'<div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Search: Site / INDUS ID" value="'+esc(masterTechFilter)+'" oninput="masterTechFilter=this.value;render()"></div><div class="tw tw-master"><table><thead class="nofilter"><tr>'+head+'</tr></thead><tbody>'+(body||'<tr><td>No sites</td></tr>')+'</tbody></table></div>'; } return ((session&&session.role==='viewer')?'':techPwCard())+'<div class="row" style="margin-bottom:10px"><span class="badge">'+rows.length+' sites</span><span class="badge no">'+empty+' Empty cells (red)</span><span style="background:#fff3a8;padding:2px 7px;border-radius:20px;font-size:11px">'+changed+' Changed (yellow)</span><span style="flex:1"></span><button onclick="fillerTab=\'diesel\';render()">⬅ Diesel View</button><button class="d" onclick="logout()">Logout</button></div>'+(frozen?'<div class="msg o">Submitted - Master edit is locked. 🔒</div>':'')+'<div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Search: Site / INDUS ID" value="'+esc(masterTechFilter)+'" oninput="masterTechFilter=this.value;render()"></div><div class="tw tw-master"><table><thead class="nofilter"><tr>'+head+'</tr></thead><tbody>'+(body||'<tr><td>No sites</td></tr>')+'</tbody></table></div>'; }
+function masterAdminView(){ var cols=MASTER_COLS; var rows=db.sites.map(function(s,i){return{s:s,i:i};}).filter(function(o){ return !masterAdminFilter|| (o.s.site+' '+o.s.indus+' '+o.s.tech+' '+(o.s.cluster||'')).toLowerCase().indexOf(masterAdminFilter.toLowerCase())>-1; }); var head=cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join(''); var body=rows.slice(0,300).map(function(o){ return '<tr>'+cols.map(function(c){ return masterCellHtml(o.s,o.i,c,true,false); }).join('')+'</tr>'; }).join(''); var changed=0,empty=0; rows.forEach(function(o){ cols.forEach(function(c){ if(mChanged(o.s,c.key))changed++; if(mIsEmpty(o.s,c.key))empty++; }); }); return '<div class="msg i">Admin Master: sab sites, sab columns edit kar sakte ho. Tech ka badla hua cell <b style="background:#fff3a8">yellow</b>, khaali cell <b style="color:#a40000">red</b>. Pehle 300 rows dikh rahe hain - filter se tech/site dhoondho, ya neeche se poora CSV download karo.</div><div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Filter: Tech / Site / INDUS ID / Cluster" value="'+esc(masterAdminFilter)+'" oninput="masterAdminFilter=this.value;render()"><button class="g" onclick="exportMasterCsv()">⬇ Master CSV (sab)</button><button class="g" onclick="exportMasterXls()">⬇ Master Excel (yellow)</button></div><div class="row" style="margin-bottom:10px"><span class="badge">'+rows.length+' sites (filter)</span><span class="badge no">'+empty+' khaali cells</span><span style="background:#fff3a8;padding:2px 7px;border-radius:20px;font-size:11px">'+changed+' tech-changed cells</span></div><div class="tw"><table><thead class="nofilter"><tr>'+head+'</tr></thead><tbody>'+(body||'<tr><td>No rows</td></tr>')+'</tbody></table></div>'; }
+function masterTab(){ var r=masterRights(); var st=function(c){ var x=r[c.key]||{}; return {read:!!x.vis, edit:!!x.edit, hide:!x.vis}; }; var allW=function(w){ return MASTER_COLS.every(function(c){ return st(c)[w]; }); }; var headChk=function(w,txt){ return '<label class="cr-h"><input type="checkbox" '+(allW(w)?'checked':'')+' onchange="setAllCr(\''+w+'\',this.checked)"> '+txt+'</label>'; }; var rights=MASTER_COLS.map(function(c,i){ var s=st(c); var cb=function(w,txt,chk){ return '<label class="cr-r"><input type="checkbox" '+(chk?'checked':'')+' onchange="setCrCheck('+qq(c.key)+',\''+w+'\',this.checked)"> '+txt+'</label>'; }; return '<tr><td>'+(i+1)+'</td><td><b>'+esc(c.label)+'</b> <small>('+esc(c.group)+')</small></td><td>'+cb('read','Tech Read',s.read)+'</td><td>'+cb('edit','Tech Edit',s.edit)+'</td><td>'+cb('hide','Hide Column',s.hide)+'</td><td><button type="button" class="cr-mv" onclick="moveMasterCol('+qq(c.key)+',-1)" '+(i===0?'disabled':'')+'>↑</button> <button type="button" class="cr-mv" onclick="moveMasterCol('+qq(c.key)+',1)" '+(i===MASTER_COLS.length-1?'disabled':'')+'>↓</button></td></tr>'; }).join(''); return '<h2 style="font-size:15px">Master (Standard) - Admin Control</h2><div class="msg i">Yahi <b>standard master</b> hai. Admin upload karega to sabko (tech + viewer) yahi dikhega. Neeche har column ke saamne tick karo ki tech ko dikhe / tech edit kar sake. <b>DG / Non-DG</b> by-default tech-editable hai.</div>'+tplSection()+'<h2 style="font-size:15px;margin:20px 0 8px">➕ Nayi Site Add Karo (Technician bhi yahan se nahi, admin yahan se)</h2><div class="card" style="max-width:none"><label>INDUS ID *</label><input id="ns_indus"><label>Site Name *</label><input id="ns_site"><label>Technician Name *</label><input id="ns_tech"><label>Cluster</label><input id="ns_cluster"><label>Card No (khali ho to INDUS ID hi card banega)</label><input id="ns_card"><label>DG / Non-DG</label><select id="ns_dg"><option value=""></option><option>DG</option><option>Non-DG</option></select><button class="p" style="margin-top:10px" onclick="addMasterSite()">+ Site Add Karo</button><div id="nsmsg"></div></div><h2 style="font-size:15px;margin:20px 0 8px">Column Rights</h2><div class="msg i">Top to bottom = Master table me column order. <b>↑ ↓</b> se priority badlo. <b>Tech Read</b> aur <b>Tech Edit</b> alag-alag tick hain — <b>dono ek saath</b> bhi tick kar sakte ho. Header wali tick se <b>saare column</b> ek saath badlenge.</div><div class="cr-wrap"><table class="cr-tbl"><thead><tr><th>#</th><th>Column Name</th><th>'+headChk('read','Tech Read')+'</th><th>'+headChk('edit','Tech Edit')+'</th><th>'+headChk('hide','Hide Column')+'</th><th>Move</th></tr></thead><tbody>'+rights+'</tbody></table></div><div class="card" style="max-width:none;margin-top:14px"><h2 style="font-size:15px">➕ Add New Column (at the end)</h2><label>Column Name *</label><input id="nc_name" placeholder="e.g. New Remark"><label>Group</label><input id="nc_group" placeholder="e.g. Site" value="Site"><div class="row" style="margin:8px 0"><label style="display:inline-flex;align-items:center;gap:5px;font-weight:600"><input type="checkbox" id="nc_read" checked> Tech Read</label><label style="display:inline-flex;align-items:center;gap:5px;font-weight:600"><input type="checkbox" id="nc_edit"> Tech Edit</label><label style="display:inline-flex;align-items:center;gap:5px;font-weight:600"><input type="checkbox" id="nc_hide"> Hide Column</label></div><button class="p" onclick="addMasterCol()">+ Add Column</button><div id="ncmsg"></div></div>'+masterAdminView(); }
+function setCrCheck(k,which,v){ var r=masterRights(); if(!r[k]) r[k]={vis:1,edit:0,adminEdit:1}; if(which==='read'){ r[k].vis=v?1:0; if(!v) r[k].edit=0; } if(which==='edit'){ r[k].edit=v?1:0; if(v) r[k].vis=1; } if(which==='hide'){ r[k].vis=v?0:1; if(v) r[k].edit=0; } save(); render(); }
+function setAllCr(which,v){ var r=masterRights(); MASTER_COLS.forEach(function(c){ if(!r[c.key]) r[c.key]={vis:1,edit:0,adminEdit:1}; if(which==='read'){ r[c.key].vis=v?1:0; if(!v) r[c.key].edit=0; } if(which==='edit'){ r[c.key].edit=v?1:0; if(v) r[c.key].vis=1; } if(which==='hide'){ r[c.key].vis=v?0:1; if(v) r[c.key].edit=0; } }); save(); render(); }
+function moveMasterCol(k,dir){ var idx=-1; MASTER_COLS.forEach(function(c,i){ if(c.key===k) idx=i; }); if(idx<0) return; var j=idx+dir; if(j<0||j>=MASTER_COLS.length) return; var tmp=MASTER_COLS[idx]; MASTER_COLS[idx]=MASTER_COLS[j]; MASTER_COLS[j]=tmp; db.masterColOrder=MASTER_COLS.map(function(c){ return c.key; }); save(); render(); }
+function addMasterCol(){ var name=document.getElementById('nc_name').value.trim(), grp=document.getElementById('nc_group').value.trim()||'Site', out=document.getElementById('ncmsg'); if(!name){ out.innerHTML='<div class="msg e">Column Name likho</div>'; return; } var key=name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); if(!key){ out.innerHTML='<div class="msg e">Column Name me letter / number chahiye</div>'; return; } var dup=false; MASTER_COLS.forEach(function(c){ if(c.key===key) dup=true; }); if(dup){ out.innerHTML='<div class="msg e">Ye column pehle se hai</div>'; return; } var rd=document.getElementById('nc_read').checked, ed=document.getElementById('nc_edit').checked, hd=document.getElementById('nc_hide').checked; var vis=hd?0:(rd||ed?1:0), edt=(hd?0:(ed?1:0)); MASTER_COLS.push({key:key,label:name,group:grp}); var r=masterRights(); r[key]={vis:vis,edit:edt,adminEdit:1}; db.masterColOrder=MASTER_COLS.map(function(c){ return c.key; }); save(); out.innerHTML='<div class="msg o">Column add ho gaya - sabse last me.</div>'; render(); }
+function addMasterSite(){ var id=document.getElementById('ns_indus').value.trim(), site=document.getElementById('ns_site').value.trim(), tech=document.getElementById('ns_tech').value.trim(), cl=document.getElementById('ns_cluster').value.trim(), card=document.getElementById('ns_card').value.trim()||id, dg=document.getElementById('ns_dg').value; var out=document.getElementById('nsmsg'); if(!id||!site||!tech){ out.innerHTML='<div class="msg e">INDUS ID, Site Name aur Technician zaroori hai</div>'; return; } if(db.sites.some(function(s){ return String(s.indus).toLowerCase()===id.toLowerCase(); })){ out.innerHTML='<div class="msg e">Ye INDUS ID pehle se hai</div>'; return; } var s={indus:id,site:site,stock:'',card:card,cur:'',req:'ok',hrs:'',avg:'',tech:tech,cluster:cl,vals:{},x:{},xo:{},remark:'',master:{indus:id,site:site,tech:tech,cluster:cl,card:card,dg:dg},mo:{indus:id,site:site,tech:tech,cluster:cl,card:card,dg:dg}}; db.sites.push(s); if(!db.users[card]) db.users[card]={password:last4(card),mustChange:true,submitted:false}; ensureTechUsers(); save(); out.innerHTML='<div class="msg o">Site add ho gayi. Ab uski baaki detail Master table me bhar sakte ho.</div>'; render(); }
+
+var showTechPw=0;
+function techPwCard(){ if(!showTechPw) return ''; var who=(session&&session.tech)?'Technician: '+esc((db.techUsers[session.tech]||{}).name||''):('Card: '+esc(cardDisp(session?session.card:''))); return '<div class="card" style="max-width:none"><h2>🔑 Change Your Password</h2><div class="small">'+who+' - This password is only yours.</div><label>Current Password</label><input type="password" id="pw_old" placeholder="Current password"><label>New Password (min 3)</label><input type="password" id="pw_new" placeholder="New password"><label>Confirm New Password</label><input type="password" id="pw_new2" placeholder="Confirm new password"><div class="row" style="margin-top:10px"><button class="p" onclick="doTechPwChange()">Save New Password</button><button onclick="showTechPw=0;render()">Cancel</button></div><div id="pwmsg"></div></div>'; }
+function doTechPwChange(){ var old=document.getElementById('pw_old').value, nw=document.getElementById('pw_new').value, nw2=document.getElementById('pw_new2').value, out=document.getElementById('pwmsg'); var cur, saveFn; if(session&&session.tech){ cur=db.techUsers[session.tech].password; saveFn=function(v){ db.techUsers[session.tech].password=v; remotePut('techUsers/'+encodeURIComponent(session.tech),db.techUsers[session.tech]); }; } else if(session&&session.card){ cur=(db.users[session.card]||{}).password; saveFn=function(v){ db.users[session.card].password=v; remotePut('users/'+encodeURIComponent(session.card)+'/password',v); }; } else return; if(old!==cur){ out.innerHTML='<div class="msg e">Current password is wrong. Contact Admin to reset.</div>'; return; } if(!nw||nw.length<3){ out.innerHTML='<div class="msg e">New password must be min 3 characters</div>'; return; } if(nw!==nw2){ out.innerHTML='<div class="msg e">Both new passwords do not match</div>'; return; } saveFn(nw); save(); showTechPw=0; alert('Password changed. Login with the new password next time.'); render(); }
+function fillerView(card){
+  if(fillerTab==='master') return masterTechView();
+  var T=session&&session.tech;
+  var cards=myCards();
+  if(!cards.length) return '<div class="msg i">Admin ne abhi aapka data hide kiya hai.</div><div style="margin-top:10px"><button class="d" onclick="logout()">Logout</button></div>';
+  var rows=db.sites.map(function(s,i){ return {s:s,i:i}; }).filter(function(o){ return cards.indexOf(o.s.card)>-1&&(!T||nkey(o.s.tech)===T); });
+  var frozen=T?!!(db.techSub&&db.techSub[T]):cards.every(function(c){ return db.users[c]&&db.users[c].submitted; });
   var cols=[]; BASECOLS.forEach(function(c){ if(db.vis[c[0]]) cols.push(c); });
   var dcols=[]; db.dates.forEach(function(d){ if(d.vis) dcols.push(d); });
+  var xcols=db.cols.filter(function(c){ return c.vis&&rows.some(function(o){ return xAllowed(c,o.s); }); });
   var showRemark=!!db.vis.remark;
-
-  if(!cols.length && !dcols.length && !showRemark){
-    return '<div class="msg i">Admin has not enabled any column for you yet.</div>';
-  }
+  if(!cols.length&&!dcols.length&&!showRemark&&!xcols.length) return '<div class="msg i">Admin has not enabled any column for you yet.</div>';
 
   var head='';
   cols.forEach(function(c){ head+='<th class="h-'+c[0]+'">'+c[1]+'</th>'; });
   dcols.forEach(function(d){ head+='<th class="date">'+esc(d.label)+'</th>'; });
+  xcols.forEach(function(c){ head+='<th>'+esc(c.label)+'</th>'; });
   if(showRemark) head+='<th>Remark</th>';
   var head2='';
   cols.forEach(function(c){
-    head2+= (c[0]==='req') ? '<th>'+reqSel('filterFiller()')+'</th>'
-      : '<th><input list="dl_'+c[0]+'" placeholder="filter" value="'+esc(filters[c[0]]||'')+'" oninput="filters['+qq(c[0])+']=this.value;filterFiller()"></th>';
+    head2+=(c[0]==='req')?'<th>'+reqSel('filterFiller()')+'</th>'
+      :'<th><input list="dl_'+c[0]+'" placeholder="filter" value="'+esc(filters[c[0]]||'')+'" oninput="filters['+qq(c[0])+']=this.value;filterFiller()"></th>';
   });
   dcols.forEach(function(){ head2+='<th></th>'; });
+  xcols.forEach(function(){ head2+='<th></th>'; });
   if(showRemark) head2+='<th></th>';
 
   var body=rows.map(function(o){
     var s=o.s, i=o.i, cells='';
+    var fz=T?frozen:!!(db.users[s.card]&&db.users[s.card].submitted);
     cols.forEach(function(c){ var cv=(c[0]==='card')?esc(cardDisp(s.card)):(c[0]==='tech')?esc(firstName(s.tech)):cellFor(c[0],s); cells+='<td class="k-'+c[0]+'" data-label="'+c[1]+'">'+cv+'</td>'; });
     dcols.forEach(function(d){
-      var v=s.vals[d.label]||'';
-      var lab='data-label="'+esc(d.label)+'"';
-      if(!(!frozen&&d.editable)){ cells+='<td class="date" '+lab+'>'+esc(v)+'</td>'; return; }
+      var v=s.vals[d.label]||'', lab='data-label="'+esc(d.label)+'"';
+      if(!(!fz&&d.editable)){ cells+='<td class="date" '+lab+'>'+esc(v)+'</td>'; return; }
       var opt='<option value=""></option>';
       QTY.forEach(function(q){ opt+='<option '+(v==q?'selected':'')+'>'+q+'</option>'; });
       cells+='<td class="date" '+lab+'><select onchange="setVal('+i+','+qq(esc(d.label))+',this.value)">'+opt+'</select></td>';
     });
-    if(showRemark){
-      cells+='<td class="k-remark" data-label="Remark">'+(frozen?esc(s.remark):'<input maxlength="20" value="'+esc(s.remark)+'" oninput="setRemark('+i+',this.value)">')+'</td>';
-    }
+    xcols.forEach(function(c){
+      var lab='data-label="'+esc(c.label)+'"';
+      if(!xAllowed(c,s)){ cells+='<td class="k-xc" '+lab+'></td>'; return; }
+      var v=(s.x&&s.x[c.key])||'';
+      var st=xChanged(s,c.key)?' style="background:#fff3a8!important"':'';
+      cells+='<td class="k-xc"'+st+' '+lab+'>'+((fz||!c.editable)?esc(v):xInput(c,i,v))+'</td>';
+    });
+    if(showRemark) cells+='<td class="k-remark" data-label="Remark">'+(fz?esc(s.remark):'<input maxlength="20" value="'+esc(s.remark)+'" oninput="setRemark('+i+',this.value)">')+'</td>';
     var dq=(BASECOLS.map(function(c){ return String(s[c[0]]==null?'':s[c[0]]); }).join(' ')+' '+cardDisp(s.card)).toLowerCase();
     var show=matchFilter(s)&&(!fq.trim()||dq.indexOf(fq.trim().toLowerCase())>-1);
-    var hide=show?'':' hidden';
     var fa=''; BASECOLS.forEach(function(c){ fa+=' data-f-'+c[0]+'="'+esc(c[0]==='card'?cardDisp(s.card):String(s[c[0]]==null?'':s[c[0]]))+'"'; });
-    return '<tr data-q="'+esc(dq)+'"'+fa+hide+'>'+cells+'</tr>';
+    return '<tr data-q="'+esc(dq)+'"'+fa+(show?'':' hidden')+'>'+cells+'</tr>';
   }).join('');
 
-  var _ts=techSummary(card);
-  var h=stockBanner()+'<div class="row" style="margin-bottom:10px"><div><b>Card:</b> '+esc(cardDisp(card))+'</div>';
+  var _ts=techSummary(cards,T);
+  var who=T?'<b>Technician:</b> '+esc((db.techUsers[T]||{}).name||''):'<b>Card:</b> '+esc(cardDisp(card));
+  var h=stockBanner()+'<div class="row" style="margin-bottom:10px">';
+  h+=techPwCard();
   if(frozen) h+='<span class="badge ok">SUBMITTED - view only</span>';
-  h+='<span style="flex:1"></span><button class="g" onclick="exportJpegFiller()">Download JPEG</button><button onclick="clearFilters()">Filters clear</button><button onclick="changePw('+qq(esc(card))+')">Password change</button><button class="d" onclick="logout()">Logout</button></div>';
+  h+='<span style="flex:1"></span><button class="g" onclick="exportJpegFiller()">Download JPEG</button><button onclick="clearFilters()">Filters clear</button><button onclick="showTechPw=1;render()">🔑 Change Your Password</button><button class="d" onclick="logout()">Logout</button></div>';
   if(frozen) h+='<div class="msg o">Your data is submitted. Locked for today. 🔒</div>';
   if(db.stockDate) h+='<div class="row" style="margin-bottom:8px"><span class="pill" style="background:#fffbe6;border:1px solid #f5d76e">📅 Stock Date: '+esc(fmtStockDate(db.stockDate))+'</span></div>';
   h+='<div class="row" style="margin-bottom:10px"><span class="pill">Technician-wise Total: '+_ts.total+' L</span><span class="pill">Filled: '+_ts.filled+' entries</span></div>';
-  if(rows.length){
-    h+=dlists(rows.map(function(o){return o.s;}),cols.map(function(c){return c[0];}));
-    h+='<div class="mfbar"><input type="search" placeholder="Search: ID / Site / Tech" value="'+esc(fq)+'" oninput="filterFiller(this.value)">'+reqSel('filterFiller()')+'</div>';
-    h+='<div class="tw ft fit"><table>'+cg(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr><tr class="vfr">'+head2+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
-  } else {
-    h+='<div class="msg i">No site on your card.</div>';
-  }
+  h+=dlists(rows.map(function(o){return o.s;}),cols.map(function(c){return c[0];}));
+  h+='<div class="mfbar"><input type="search" placeholder="Search: ID / Site / Tech" value="'+esc(fq)+'" oninput="filterFiller(this.value)">'+reqSel('filterFiller()')+'</div>';
+  h+='<div class="tw ft fit"><table>'+cg(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(xcols.map(function(){return 'x';})).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr><tr class="vfr">'+head2+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
+  h+='<div class="mtabs"><button class="'+(fillerTab==='diesel'?'on':'')+'" onclick="fillerTab=\'diesel\';render()">⛽ Diesel Data</button><button class="'+(fillerTab==='master'?'on':'')+'" onclick="fillerTab=\'master\';render()">📋 Master (Tech-wise)</button></div>';
   if(!frozen) h+='<div class="sticky-submit"><button class="g" onclick="openSubmitModal()">Submit &amp; Lock for the Day →</button></div>';
   return h;
 }
 function setVal(i,label,v){ db.sites[i].vals[label]=v; store.set(KEY,JSON.stringify(db)); remotePut('sites/'+i+'/vals/'+encodeURIComponent(label),v); }
 function setRemark(i,v){ db.sites[i].remark=String(v).slice(0,20); store.set(KEY,JSON.stringify(db)); remotePut('sites/'+i+'/remark',db.sites[i].remark); }
-function submitAll(){ openSubmitModal(); return;
-  if(!confirm('After Submit, you cannot edit. Continue?')) return;
-  db.users[session.card].submitted=true; store.set(KEY,JSON.stringify(db)); remotePut('users/'+encodeURIComponent(session.card)+'/submitted',true); render();
-}
+function submitAll(){ openSubmitModal(); }
 function changePw(card){
+  if(session&&session.tech) return changeTechPw();
   var a=prompt('New password (min 4):'); if(!a||a.length<4) return;
   var b=prompt('Enter again:'); if(a!==b) return alert('Passwords do not match');
   db.users[card].password=a; store.set(KEY,JSON.stringify(db)); remotePut('users/'+encodeURIComponent(card)+'/password',a); alert('Password changed');
 }
-
 
 var VCOLS=[['indus','Site ID'],['site','Site Name'],['card','Card No'],['stock','Fuel Sensor Stock'],['cur','Current Stock (As per SNMP)'],['variance','Variance'],['tech','Technician Name']];
 var vq='';
@@ -652,12 +878,27 @@ function viewerBody(){
   var totalVar=0; rows.forEach(function(s){ totalVar+=varianceOf(s); });
   var body=rows.map(function(s){
     var c='';
-    VCOLS.forEach(function(b){ var blink=''; if(b[0]==='variance'){ var hasFs=!isNaN(parseFloat(s.stock)), hasSn=!isNaN(parseFloat(s.cur)); if(hasFs&&hasSn&&varianceOf(s)>5) blink=' alert-var-cell'; } c+='<td class="k-'+b[0]+blink+'">'+(b[0]==='tech'?esc(firstName(s.tech)):cellFor(b[0],s))+'</td>'; });
+    VCOLS.forEach(function(b){ var blink=''; if(b[0]==='variance'){ var hasFs=!isNaN(parseFloat(s.stock)), hasSn=!isNaN(parseFloat(s.cur)); if(hasFs&&hasSn&&varianceOf(s)>0) blink=' alert-var-cell'; } c+='<td class="k-'+b[0]+blink+'">'+(b[0]==='tech'?esc(firstName(s.tech)):cellFor(b[0],s))+'</td>'; });
     return '<tr>'+c+'</tr>';
   }).join('');
   return {html:body||'<tr><td colspan="7">No rows</td></tr>',n:rows.length,totalVar:totalVar,rows:rows};
 }
-function viewerView(){
+var viewerTab='diesel';
+function viewerView(){ var tabs='<div class="tabs"><button class="'+(viewerTab==='diesel'?'on':'')+'" onclick="viewerTab=\'diesel\';render()">⛽ Diesel</button><button class="'+(viewerTab==='master'?'on':'')+'" onclick="viewerTab=\'master\';render()">📋 Master Data</button><button class="'+(viewerTab==='overview'?'on':'')+'" onclick="viewerTab=\'overview\';render()">📊 Stock Overview</button></div>'; var who=session&&session.team?teamName(session.team):'Jitendra'; var head='<div class="row" style="margin-bottom:10px"><b>'+esc(who)+' (Team - View Only)</b><span style="flex:1"></span><button class="g" onclick="exportMasterXls()">📥 Export Full Data (Excel)</button><button class="d" onclick="logout()">Logout</button></div>'; var body=''; if(viewerTab==='diesel') body=techDieselView(); else if(viewerTab==='master') body=masterTechView(); else body=viewerOverview(); return stockBanner()+head+tabs+body; }
+function varianceDashboard(){
+  var agg={};
+  db.sites.forEach(function(s){ var k=String(s.tech||'Unknown').trim()||'Unknown'; if(!agg[k]) agg[k]={name:k, v:0, n:0}; agg[k].v+=varianceOf(s); agg[k].n+=1; });
+  var list=Object.keys(agg).map(function(k){ return agg[k]; });
+  if(!list.length) return '';
+  var byName=function(a,b){ return String(a.name||'').localeCompare(String(b.name||'')); };
+  var high=list.slice().sort(function(a,b){ return b.v-a.v||byName(a,b); }).slice(0,10);
+  var low=list.slice().sort(function(a,b){ return a.v-b.v||byName(a,b); }).slice(0,10);
+  var colHtml=function(o,i,max,showMedal){ var medal=showMedal?(i===0?'🥇':i===1?'🥈':i===2?'🥉':''):''; var pct=max>0?Math.round(o.v/max*100):0; var h=Math.max(6,pct); var sitesTxt=showMedal?('Total Sites: '+o.n):(o.n+' sites'); return '<div class="tcol">'+(medal?'<span class="tmedal">'+medal+'</span>':'<span class="tmedal empty"></span>')+'<span class="tval">'+o.v+' L</span><div class="tbar" style="height:'+h+'%"></div><span class="tname">'+esc(o.name)+'</span><span class="tsites">'+sitesTxt+'</span></div>'; };
+  var chart=function(title,cls,arr){ var max=arr.length?arr[0].v:0; if(cls==='low') max=arr.length?arr[arr.length-1].v:0; return '<div class="var-panel '+cls+'"><h2>'+title+'</h2><div class="tchart">'+arr.map(function(o,i){ return colHtml(o,i,max,cls==='low'); }).join('')+'</div></div>'; };
+  return '<div class="var-dash-head"><b>📊 Variance Dashboard - Tech Wise</b></div><div class="var-dash">'+chart('🔴 Top 10 High Variance Tech','high',high)+chart('🟢 Top 10 Low Variance Tech','low',low)+'</div>';
+}
+function viewerOverview(){
+  return varianceDashboard();
   var head='<tr>';
   VCOLS.forEach(function(c){ head+='<th class="h-'+c[0]+'">'+c[1]+'</th>'; });
   head+='</tr><tr class="vfr">';
@@ -665,7 +906,7 @@ function viewerView(){
   head+='</tr>';
   var v=viewerBody();
   var hasF=hasViewerFilter();
-  return stockBanner()+'<div class="row" style="margin-bottom:10px"><b>Stock Overview</b><span style="flex:1"></span><button class="d" onclick="logout()">Logout</button></div>'+
+  return 
     dlists(db.sites,VCOLS.map(function(c){return c[0];}))+
     '<div class="small" style="margin-bottom:6px"><button onclick="clearFilters()" style="min-height:26px;padding:2px 10px;font-size:12px;margin-right:8px">Filters clear</button>Total rows: <span id="vc">'+v.n+'</span> / <span id="vt">'+db.sites.length+'</span> &nbsp;|&nbsp; <span style="display:inline-block;background:#FFE27A;border:2px solid #E6B800;border-radius:10px;padding:5px 12px;font-size:17px;font-weight:900;color:#111">Total Variance: <span id="vvar">'+Math.round(v.totalVar)+'</span> L</span> &nbsp; <button id="viewerJpegBtn" class="g" onclick="exportViewerJpeg()" style="display:'+(hasF?'':'none')+'">Download JPEG (filtered)</button></div>'+
     '<div class="tw vw fit"><table>'+cg(VCOLS.map(function(c){return c[0];}))+'<thead>'+head+'</thead><tbody id="vb">'+v.html+'</tbody></table></div>';
@@ -712,9 +953,8 @@ function exportViewerJpeg(){
     var vals=[s.indus, s.site, s.card, s.stock, s.cur, vv2, firstName(s.tech)];
     var cx2=pad;
     vals.forEach(function(val,ci){
-      // Variance 5 se zyada + dono taraf value ho to JPEG me bhi laal
-      x.fillStyle=(ci===5&&hasFs&&hasSn&&vv2>5)?'#D80000':'#111111';
-      x.font=(ci===5&&hasFs&&hasSn&&vv2>5)?'800 13px Arial':'400 13px Arial';
+      x.fillStyle=(ci===5&&hasFs&&hasSn&&vv2>0)?'#D80000':'#111111';
+      x.font=(ci===5&&hasFs&&hasSn&&vv2>0)?'800 13px Arial':'400 13px Arial';
       var txt=String(val==null?'':val);
       if(txt.length>28) txt=txt.slice(0,27)+'..';
       x.fillText(txt, cx2+8, y+23); cx2+=cols[ci].w;
@@ -728,8 +968,28 @@ function exportViewerJpeg(){
   a.href=cv.toDataURL('image/jpeg', 0.92);
   a.download='VR-ONE-stock-filtered-'+(db.stockDate||'report')+'.jpeg'; a.click();
 }
+
+/* ===== Tech view / card view rights ===== */
 function techVisOf(tech){ if(!db.techVis) db.techVis={}; if(db.techVis[tech]===undefined) return 1; return db.techVis[tech]?1:0; }
 function setTechVis(tech,v){ if(!db.techVis) db.techVis={}; db.techVis[tech]=v?1:0; save(); render(); }
+function setAllTechVis(v){
+  if(!db.techVis) db.techVis={};
+  db.sites.forEach(function(s){ db.techVis[s.tech||'Unknown']=v?1:0; });
+  save(); render();
+}
+function cardVisOf(card){
+  if(!db.cardVis) db.cardVis={};
+  if(db.cardVis[card]!==undefined) return !!db.cardVis[card];
+  var t='Unknown';
+  for(var i=0;i<db.sites.length;i++){ if(db.sites[i].card===card){ t=db.sites[i].tech||'Unknown'; break; } }
+  return !!techVisOf(t);
+}
+function setCardVis(c,v){ if(!db.cardVis) db.cardVis={}; db.cardVis[c]=v?1:0; save(); render(); }
+function setAllCardVis(v){
+  if(!db.cardVis) db.cardVis={};
+  db.sites.forEach(function(s){ db.cardVis[s.card]=v?1:0; });
+  save(); render();
+}
 function techViewTab(){
   var seen={}, techs=[];
   db.sites.forEach(function(s){ var k=s.tech||'Unknown'; if(!seen[k]){ seen[k]=1; techs.push(k); } });
@@ -737,10 +997,11 @@ function techViewTab(){
   var rows=techs.map(function(k){
     var cnt=db.sites.filter(function(s){ return (s.tech||'Unknown')===k; }).length;
     var totVar=0; db.sites.forEach(function(s){ if((s.tech||'Unknown')===k) totVar+=varianceOf(s); });
-    return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;background:#fff"><label class="chk" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" '+(techVisOf(k)?'checked':'')+' onchange="setTechVis('+qq(k)+',this.checked)"> <b>'+esc(k)+'</b></label><span class="small" style="flex:1">'+cnt+' sites | Variance: '+totVar+' L</span></div>';
+    return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;background:#fff"><label class="chk" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" '+(techVisOf(k)?'checked':'')+' onchange="setTechVis('+qq(esc(k))+',this.checked)"> <b>'+esc(k)+'</b></label><span class="small" style="flex:1">'+cnt+' sites | Variance: '+totVar+' L</span></div>';
   }).join('');
-  return '<div class="msg i">Tick wala technician Data / Viewer / JPEG me dikhega. Unticked technician hide ho jayega.</div>'+
+  return '<div class="msg i">Tick wala technician Data / Viewer / JPEG me dikhega. Unticked technician hide ho jayega. Filler login me card ka alag right "Fillers / Passwords" tab me hai (wo tech view se upar chalta hai).</div>'+
     '<h2 style="font-size:15px;margin:12px 0 8px">Technician View - Show / Hide</h2>'+
+    '<div class="row" style="margin-bottom:10px"><button class="g" onclick="setAllTechVis(1)">✅ Select All (Sab dikhao)</button><button class="d" onclick="setAllTechVis(0)">🚫 Unselect All (Sab chhupao)</button></div>'+
     '<div style="max-width:520px">'+(rows||'<div class="msg i">No technician</div>')+'</div>';
 }
 function adminView(){
@@ -752,14 +1013,17 @@ function adminView(){
   if(adminTab==='cols') body=colsTab();
   if(adminTab==='techview') body=techViewTab();
   if(adminTab==='settings') body=settingsTab();
+  if(adminTab==='master') body=masterTab();
+  if(adminTab==='msgs') body=msgsTab();
   return stockBanner()+'<div class="row" style="margin-bottom:10px"><b>ADMIN</b><span style="flex:1"></span><button class="d" onclick="logout()">Logout</button></div>'+
-    '<div class="tabs">'+t('data','Data')+t('upload','CSV Upload')+t('users','Fillers / Passwords')+t('cols','Columns & Rights')+t('techview','Technician View')+t('settings','Settings')+'</div>'+body;
+    '<div class="tabs">'+t('data','Data')+t('upload','CSV Upload')+t('users','Fillers / Passwords')+t('cols','Columns & Rights')+t('techview','Technician View')+t('master','Master (Standard)')+t('settings','Settings')+t('msgs','Messages 💬')+'</div>'+body;
 }
+function isSub(s){ var k=nkey(s.tech); if(db.techSub&&db.techSub[k]) return true; return !!(db.users[s.card]&&db.users[s.card].submitted); }
 function matchFilter(s){
   for(var k in filters){
     var v=filters[k]; if(!v) continue;
     if(k==='req'){ if(s.req!==v) return false; }
-    else if(k==='submitted'){ if((db.users[s.card]&&db.users[s.card].submitted?'1':'0')!==v) return false; }
+    else if(k==='submitted'){ if((isSub(s)?'1':'0')!==v) return false; }
     else if(k==='card'&&session&&session.role==='filler'){ if(cardDisp(s.card).toLowerCase().indexOf(v.toLowerCase())<0) return false; }
     else if(k==='variance'){ if(String(varianceOf(s)).toLowerCase().indexOf(v.toLowerCase())<0) return false; }
     else if(String(s[k]||'').toLowerCase().indexOf(v.toLowerCase())<0) return false;
@@ -778,6 +1042,7 @@ function dataTab(){
     }
   });
   db.dates.forEach(function(d){ head+='<th class="date"><span class="cl">'+esc(d.label)+'</span></th>'; });
+  db.cols.forEach(function(k){ head+='<th><span class="cl">'+esc(k.label)+'</span></th>'; });
   head+='<th><span class="cl">Remark</span>'+fInput('remark')+'</th>';
   head+='<th><span class="cl">Status</span><select onchange="filters.submitted=this.value;refreshData()"><option value="">All</option><option value="1" '+(filters.submitted==='1'?'selected':'')+'>Submitted</option><option value="0" '+(filters.submitted==='0'?'selected':'')+'>Pending</option></select></th>';
   head+='</tr>';
@@ -786,16 +1051,17 @@ function dataTab(){
     var s=o.s, c='';
     BASECOLS.forEach(function(b){ c+='<td class="k-'+b[0]+'" data-label="'+b[1]+'">'+cellFor(b[0],s)+'</td>'; });
     db.dates.forEach(function(d){ c+='<td class="date" data-label="'+esc(d.label)+'">'+esc(s.vals[d.label]||'')+'</td>'; });
+    db.cols.forEach(function(k){ c+='<td data-label="'+esc(k.label)+'"'+(xChanged(s,k.key)?' style="background:#fff3a8!important"':'')+'>'+esc((s.x&&s.x[k.key])||'')+'</td>'; });
     c+='<td data-label="Remark">'+esc(s.remark)+'</td>';
-    c+='<td data-label="Status">'+((db.users[s.card]&&db.users[s.card].submitted)?'<span class="badge ok">Submitted</span>':'<span class="badge">Pending</span>')+'</td>';
+    c+='<td data-label="Status">'+(isSub(s)?'<span class="badge ok">Submitted</span>':'<span class="badge">Pending</span>')+'</td>';
     return '<tr>'+c+'</tr>';
   }).join('');
 
-  return '<div class="row" style="margin-bottom:8px"><button class="g" onclick="exportCsv()">Export CSV ('+rows.length+')</button><button class="g" onclick="exportJpeg()">Download JPEG</button>'+
+  return '<div class="row" style="margin-bottom:8px"><button class="g" onclick="exportCsv()">Export CSV ('+rows.length+')</button><button class="g" onclick="exportJpeg()">Download JPEG</button><button class="g" onclick="exportMasterXls()">Excel (yellow changes)</button>'+
     '<button onclick="filters={};refreshData()">Filters clear</button>'+
     '<span class="small">Column headers me filter - site id, tech, ok/not ok, status sab par.</span></div>'+
     dlists(db.sites,BASECOLS.map(function(c){return c[0];}))+
-    '<div class="tw fit"><table>'+cg(BASECOLS.map(function(c){return c[0];}).concat(db.dates.map(function(){return 'date';})).concat(['remark','status']))+'<thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="14">No rows</td></tr>')+'</tbody></table></div>';
+    '<div class="tw fit"><table>'+cg(BASECOLS.map(function(c){return c[0];}).concat(db.dates.map(function(){return 'date';})).concat(db.cols.map(function(){return 'x';})).concat(['remark','status']))+'<thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="20">No rows</td></tr>')+'</tbody></table></div>';
 }
 function refreshData(){
   var ae=document.activeElement, idx=-1, pos=0, ins=document.querySelectorAll('#app thead input, #app .fg input');
@@ -804,19 +1070,16 @@ function refreshData(){
   if(idx>=0){ var n=document.querySelectorAll('#app thead input, #app .fg input')[idx]; if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } }
 }
 function exportCsv(){
-  var cols=['ID','Site Name','FS Stock','Card No','SNMP Stock','Diesel Req.','SNMP DG RH','Avg SNMP RH','Tech'].concat(db.dates.map(function(d){return d.label;})).concat(['Remark','Submitted']);
-  function q(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
-  var lines=[cols.map(q).join(',')];
+  var cols=['ID','Site Name','FS Stock','Card No','SNMP Stock','Diesel Req.','SNMP DG RH','Avg SNMP RH','Tech','Cluster'].concat(db.dates.map(function(d){return d.label;})).concat(db.cols.map(function(c){return c.label;})).concat(['Remark','Submitted']);
+  var lines=[cols.map(csvQ).join(',')];
   db.sites.filter(matchFilter).forEach(function(s){
-    var row=[s.indus,s.site,s.stock,s.card,s.cur,s.req,s.hrs,s.avg,s.tech].concat(db.dates.map(function(d){return s.vals[d.label]||'';})).concat([s.remark,(db.users[s.card]&&db.users[s.card].submitted)?'Yes':'No']);
-    lines.push(row.map(q).join(','));
+    var row=[s.indus,s.site,s.stock,s.card,s.cur,s.req,s.hrs,s.avg,s.tech,s.cluster||''].concat(db.dates.map(function(d){return s.vals[d.label]||'';})).concat(db.cols.map(function(c){return (s.x&&s.x[c.key])||'';})).concat([s.remark,isSub(s)?'Yes':'No']);
+    lines.push(row.map(csvQ).join(','));
   });
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([BOM+lines.join(CR+LF)],{type:'text/csv;charset=utf-8'}));
-  a.download='diesel_data_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  dlFile('diesel_data_'+new Date().toISOString().slice(0,10)+'.csv',BOM+lines.join(CR+LF),'text/csv;charset=utf-8');
 }
 function jpegRowsFor(card){
-  var list=db.sites.filter(function(s){ if(card) return s.card===card; return matchFilter(s) && techVisOf(s.tech||'Unknown'); });
+  var list=db.sites.filter(function(s){ if(card) return myCards().indexOf(s.card)>-1&&(!(session&&session.tech)||nkey(s.tech)===session.tech); return matchFilter(s) && techVisOf(s.tech||'Unknown'); });
   return list;
 }
 function exportJpeg(card){
@@ -830,7 +1093,6 @@ function exportJpeg(card){
   var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   var x=cv.getContext('2d');
   x.fillStyle='#ffffff'; x.fillRect(0,0,W,H);
-  // Heading
   x.fillStyle='#0F0F14'; x.fillRect(0,0,W,78);
   x.fillStyle='#FFC107'; x.font='900 34px Georgia, serif'; x.textAlign='center';
   x.fillText('VR ONE', W/2, 38);
@@ -838,7 +1100,6 @@ function exportJpeg(card){
   x.fillStyle='#1C1C22'; x.font='600 13px Arial'; x.textAlign='left';
   x.fillText('Stock Date: '+fmtStockDate(db.stockDate), pad, 100);
   x.textAlign='right'; x.fillText('Total Sites: '+rows.length, W-pad, 100); x.textAlign='left';
-  // Table header
   var y=titleH, cx=pad;
   x.fillStyle='#111111'; x.fillRect(pad, y, W-pad*2, hh);
   x.fillStyle='#ffffff'; x.font='700 13px Arial';
@@ -860,19 +1121,18 @@ function exportJpeg(card){
     x.strokeStyle='#E5E5E0'; x.beginPath(); x.moveTo(pad, y+rh); x.lineTo(W-pad, y+rh); x.stroke();
     y+=rh;
   });
-  // Total
   x.fillStyle='#111111'; x.font='700 15px Arial';
   x.fillText('Total Submitted Qty: '+total+' L', pad, y+28);
   var a=document.createElement('a');
   a.href=cv.toDataURL('image/jpeg', 0.92);
   a.download='VR-ONE-submitted-'+(db.stockDate||'report')+'.jpeg'; a.click();
 }
-function exportJpegFiller(){ exportJpeg(session?session.card:null); }
+function exportJpegFiller(){ exportJpeg(session?'filler':null); }
 function uploadTab(){
   return '<div class="msg i">CSV columns: ID, Site Name, FS Stock, Card No, SNMP Stock, Diesel Req., SNMP DG RH, Avg SNMP RH, Tech</div>'+
     '<div class="msg i">📅 <b>Stock Date:</b> Jis din ka CSV hai, wahi date chuno. Ye date sabko upar dikhegi.</div><div class="row"><label style="margin:0">Stock Date <input type="date" id="stockDateInput" value="'+(db.stockDate||'')+'"></label></div>'+'<div class="row"><input type="file" id="f" accept=".csv" class="grow">'+
     '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="rep" style="width:auto"> Remove old data</label>'+
-    '<button class="p" onclick="importCsv()">Upload</button></div><div id="upmsg"></div>';
+    '<button class="p" onclick="importCsv()">Upload</button></div><div id="upmsg"></div>'+tplSection();
 }
 function parseCsv(t){
   var rows=[], cur=[], cell='', q=false;
@@ -908,7 +1168,8 @@ function importCsv(){
       req:ix(['dieselreq','dieselrequirement'],function(h){return h.indexOf('diesel')>=0;}),
       hrs:ix(['snmpdgrh','totalsnmpdgrunhrs'],function(h){return h.indexOf('dg')>=0&&h.indexOf('avg')<0&&h.indexOf('perday')<0;}),
       avg:ix(['avgsnmprh','avgsnmprs','perdayavgdgrunhrs'],function(h){return h.indexOf('avg')>=0;}),
-      tech:ix(['tech','technician','technicianname'],function(h){return h.indexOf('tech')>=0;})
+      tech:ix(['tech','technician','technicianname'],function(h){return h.indexOf('tech')>=0;}),
+      cluster:ix(['cluster'])
     };
     if(m.indus<0||m.card<0||m.tech<0){ out.innerHTML='<div class="msg e">CSV me ID / Card No / Tech columns chahiye</div>'; return; }
     if(document.getElementById('rep').checked){ db.sites=[]; db.users={}; }
@@ -917,21 +1178,47 @@ function importCsv(){
       var card=(r[m.card]||'').trim(); if(!card) return;
       var tech=(r[m.tech]||'').trim();
       db.sites.push({indus:(r[m.indus]||'').trim(),site:(r[m.site]||'').trim(),stock:(r[m.stock]||'').trim(),card:card,
-        cur:(r[m.cur]||'').trim(),req:/not/i.test(r[m.req]||'')?'Not OK':'ok',hrs:(r[m.hrs]||'').trim(),avg:(r[m.avg]||'').trim(),tech:tech,vals:{},remark:''});
+        cur:(r[m.cur]||'').trim(),req:/not/i.test(r[m.req]||'')?'Not OK':'ok',hrs:(r[m.hrs]||'').trim(),avg:(r[m.avg]||'').trim(),tech:tech,
+        cluster:m.cluster>=0?(r[m.cluster]||'').trim():'',vals:{},x:{},xo:{},remark:''});
       if(!db.users[card]) db.users[card]={password:last4(card),mustChange:true,submitted:false};
       n++;
     });
-    var sd=document.getElementById('stockDateInput'); if(sd&&sd.value){ db.stockDate=sd.value; } else if(!db.stockDate){ db.stockDate=new Date().toISOString().slice(0,10); } save(); out.innerHTML='<div class="msg o">'+n+' rows upload hui. Stock Date: '+fmtStockDate(db.stockDate)+'</div>';
+    var sd=document.getElementById('stockDateInput'); if(sd&&sd.value){ db.stockDate=sd.value; } else if(!db.stockDate){ db.stockDate=new Date().toISOString().slice(0,10); }
+    ensureTechUsers(); save(); out.innerHTML='<div class="msg o">'+n+' rows upload hui. Stock Date: '+fmtStockDate(db.stockDate)+'</div>';
   };
   rd.readAsText(f,'UTF-8');
 }
+
+/* ===== Master template / upload / export ===== */
+function tplSection(){ return '<h2 style="font-size:15px;margin:22px 0 8px">Master Upload (Standard) - Admin Only</h2><div class="msg i">1) Template download karo - isme <b>Standard Master ke saare columns</b> hain (EB + Diesel). 2) Excel me bharo. 3) Save As CSV karke yahan upload karo. <b>Admin ka upload hi standard hai</b> - usi se sabko dikhega. Nayi INDUS ID wali row apne aap <b>nayi site</b> ban jayegi.</div><div class="row"><button class="g" onclick="downloadTemplate()">⬇ Standard Master Template</button></div><div class="row" style="margin-top:10px"><input type="file" id="tf" accept=".csv" class="grow"><button class="p" onclick="importTemplate()">Upload Master CSV (Admin)</button></div><div id="tmsg"></div><div class="row" style="margin-top:14px"><button class="g" onclick="exportMasterXls()">⬇ Master Excel (tech changes yellow, khaali red)</button><button onclick="exportMasterCsv()">⬇ Master CSV (ek saath sab)</button></div>'; }
+
+function csvQ(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
+function dlFile(name,text,type){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:type})); a.download=name; a.click(); }
+function nh(h){ return String(h==null?'':h).toLowerCase().replace(/[^a-z0-9]/g,''); }
+function downloadTemplate(){ var head=MASTER_COLS.map(function(c){return c.label;}); var lines=[head.map(csvQ).join(',')]; db.sites.forEach(function(s){ lines.push(MASTER_COLS.map(function(c){return mVal(s,c.key);}).map(csvQ).join(',')); }); dlFile('Standard_Master_Template.csv',BOM+lines.join(CR+LF),'text/csv;charset=utf-8'); }
+
+function importTemplate(){ var f=document.getElementById('tf').files[0], out=document.getElementById('tmsg'); if(!f){ out.innerHTML='<div class="msg e">File chuno</div>'; return; } var rd=new FileReader(); rd.onload=function(){ var rows=parseCsv(rd.result); if(!rows.length){ out.innerHTML='<div class="msg e">File khaali hai</div>'; return; } var hr=null; while(rows.length){ var cand=rows.shift(); var isHead=false; cand.forEach(function(h){ if(nh(h)==='indusid') isHead=true; }); if(isHead){ hr=cand; break; } } if(!hr){ out.innerHTML='<div class="msg e">INDUS ID column chahiye</div>'; return; } var ALIAS={address:'siteaddress',cluster:'clusterbillingmaster',aom_location:'aomlocation',ome_name:'omenameerp',xcoord:'xcoordinate',ycoord:'ycoordinate',operator:'operatoropco',tenants:'nooftenants',site_type:'sitetypeidod',urban_rural:'urbanrural',chronic:'chronicnonchronic',tech:'technicianname',tech_mobile:'technicianmobile',fse:'fsename',supervisor:'supervisornamenumber',aom_contact:'aomcontactno',eb_status:'ebstatusebnoneb',eb_meter_type:'ebmetertypeprepaidpostpaidsubmeter',eb_fault:'ebmeterfaultyn',eb_fault_date:'ebmeterfaultdatemonth',eb_theft:'ebtheftonsiteyn',eb_theft_by:'ebtheftbyownerneighbour',eb_super_tf:'ebmeterinsupertransformeryn',connection:'siteconnection1p3p',sanction_load:'ebsanctionloadkw',eb_avail:'ebavailabilityhrs',tf_capacity:'transformercapacity',feeder11:'11kvfeedernamegss',feeder33:'33kvfeedernameaen',feeder220:'220kvfeedername',aro_no:'arocontactno',jen_no:'jencontactno',aen_no:'aencontactno',xen_no:'xencontactno',se_no:'secontactno',dg_cap_a:'dgcapacityakva',dg_tank_a:'dgtankcapacityaltrs',dg_cap_b:'dgcapacitybkva',dg_tank_b:'dgtankcapacitybltrs',bb_a:'batterybankcapacitya',bb_b:'batterybankcapacityb',filler:'fillerownername',fleet_short:'fleetcardshortcode',card:'newcard',card_vehicle:'cardvehicleno'}; var map={}; hr.forEach(function(h,i){ var n=nh(h); MASTER_COLS.forEach(function(c){ if(nh(c.label)===n||ALIAS[c.key]===n) map[c.key]=i; }); }); if(map.indus==null){ out.innerHTML='<div class="msg e">INDUS ID column chahiye</div>'; return; } var upd=0, added=0; rows.forEach(function(r){ var id=String(r[map.indus]||'').trim(); if(!id) return; var s=db.sites.filter(function(x){ return String(x.indus).trim().toLowerCase()===id.toLowerCase(); })[0]; if(!s){ var card=(map.card!=null?String(r[map.card]||'').trim():'')||id; s={indus:id,site:'',stock:'',card:card,cur:'',req:'ok',hrs:'',avg:'',tech:'',cluster:'',vals:{},x:{},xo:{},remark:'',master:{},mo:{}}; db.sites.push(s); if(!db.users[card]) db.users[card]={password:last4(card),mustChange:true,submitted:false}; added++; } s.master=s.master||{}; s.mo=s.mo||{}; MASTER_COLS.forEach(function(c){ if(map[c.key]==null) return; var v=String(r[map[c.key]]==null?'':r[map[c.key]]).trim(); s.master[c.key]=v; s.mo[c.key]=v; }); s.site=s.master.site||s.site; s.tech=s.master.tech||s.tech; s.cluster=s.master.cluster||s.cluster; if(s.master.card) s.card=s.master.card; upd++; }); ensureTechUsers(); save(); out.innerHTML='<div class="msg o">'+upd+' rows update, '+added+' nayi sites add hui. Ye ab standard hai - sabko yahi dikhega.</div>'; }; rd.readAsText(f,'UTF-8'); }
+function changedList(s){ var o=[]; db.cols.forEach(function(c){ if(xChanged(s,c.key)) o.push(c.label+': '+s.xo[c.key]+' → '+((s.x&&s.x[c.key])||'')); }); return o.join('; '); }
+function masterData(){ var head=MASTER_COLS.map(function(c){return c.label;}).concat(['Tech-Changed Fields']); var rows=db.sites.map(function(s){ var r=MASTER_COLS.map(function(c){return mVal(s,c.key);}); var ch=MASTER_COLS.filter(function(c){return mChanged(s,c.key);}).map(function(c){return c.label;}).join('; '); r.push(ch); var hl={}; MASTER_COLS.forEach(function(c,j){ if(mChanged(s,c.key)) hl[j]=1; if(mIsEmpty(s,c.key)) hl[j]=2; }); return {r:r,hl:hl}; }); return {head:head,rows:rows}; }
+
+function exportMasterCsv(){ var m=masterData(), lines=[m.head.map(csvQ).join(',')]; m.rows.forEach(function(o){ lines.push(o.r.map(csvQ).join(',')); }); dlFile('Standard_Master_'+(db.stockDate||'data')+'.csv',BOM+lines.join(CR+LF),'text/csv;charset=utf-8'); }
+
+function exportMasterXls(){ var m=masterData(); var h='<html><head><meta charset="utf-8"></head><body><table border="1"><tr>'+m.head.map(function(x){ return '<th style="background:#222;color:#fff">'+esc(x)+'</th>'; }).join('')+'</tr>'+m.rows.map(function(o){ return '<tr>'+o.r.map(function(v,i){ var st=o.hl[i]===1?' style="background:#ffff00;font-weight:bold"':o.hl[i]===2?' style="background:#fde8e8"':''; return '<td'+st+'>'+esc(v)+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></body></html>'; dlFile('Standard_Master_'+(db.stockDate||'data')+'.xls',h,'application/vnd.ms-excel'); }
+
+
+/* ===== Fillers / passwords ===== */
+function teamName(un){ if(!un) return ''; var m=null; (db.teamUsers||[]).forEach(function(x){ if(String(x.username).toLowerCase()===String(un).toLowerCase()) m=x; }); return m?m.name:un; }
+function teamMembersHtml(){ var rows=(db.teamUsers||[]).map(function(m){ return '<tr><td data-label="Name"><input value="'+esc(m.name)+'" onchange="setTeamUser('+qq(m.username)+','+qq('name')+',this.value)"></td><td data-label="Username">'+esc(m.username)+'</td><td data-label="Password"><input value="'+esc(m.password)+'" onchange="setTeamUser('+qq(m.username)+','+qq('password')+',this.value)"></td><td data-label="Action"><button class="d" onclick="delTeamUser('+qq(m.username)+')">Delete</button></td></tr>'; }).join(''); return '<h2 style="font-size:15px;margin:22px 0 8px">Team Members - View Only Login</h2><div class="msg i">Team member apne username / password se login karega. Usse <b>Diesel + Master jaisa-ka-taisa</b> dikhega aur <b>Full Data Excel me export</b> kar sakega. Edit / delete ka right nahi hoga.</div><div class="tw"><table><thead class="nofilter"><tr><th>Name</th><th>Username</th><th>Password</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">Koi team member nahi</td></tr>')+'</tbody></table></div><div class="card" style="max-width:none;margin-top:10px"><h2 style="font-size:15px">➕ Naya Team Member</h2><label>Name *</label><input id="tm_name" placeholder="e.g. Ramesh"><label>Username *</label><input id="tm_user" placeholder="e.g. RAMESH"><label>Password *</label><input id="tm_pw" placeholder="min 4"><button class="p" style="margin-top:8px" onclick="addTeamUser()">+ Team Member Add Karo</button><div id="tmmsg"></div></div>'; }
+function addTeamUser(){ var nm=document.getElementById('tm_name').value.trim(), un=document.getElementById('tm_user').value.trim(), pw=document.getElementById('tm_pw').value, out=document.getElementById('tmmsg'); if(!nm||!un||!pw){ out.innerHTML='<div class="msg e">Name, Username aur Password teeno chahiye</div>'; return; } if(pw.length<4){ out.innerHTML='<div class="msg e">Password min 4 ka rakho</div>'; return; } if(un.toUpperCase()==='ADMIN'||un.toUpperCase()==='JITENDRA'){ out.innerHTML='<div class="msg e">Ye username reserved hai, doosra rakho</div>'; return; } var dup=false; (db.teamUsers||[]).forEach(function(x){ if(String(x.username).toLowerCase()===un.toLowerCase()) dup=true; }); if(dup){ out.innerHTML='<div class="msg e">Ye username pehle se hai</div>'; return; } db.teamUsers=db.teamUsers||[]; db.teamUsers.push({name:nm,username:un,password:pw}); save(); out.innerHTML='<div class="msg o">Team member add ho gaya - wo apne username / password se login kar sakta hai.</div>'; render(); }
+function setTeamUser(un,field,val){ (db.teamUsers||[]).forEach(function(x){ if(x.username===un) x[field]=val; }); save(); }
+function delTeamUser(un){ if(!confirm('Is team member ko delete karna hai?')) return; db.teamUsers=(db.teamUsers||[]).filter(function(x){ return x.username!==un; }); save(); render(); }
 function usersTab(){
   var seen={}, cards=[];
   db.sites.forEach(function(s){ if(!seen[s.card]){ seen[s.card]=1; cards.push(s.card); } });
   var rows=cards.map(function(c){
     var u=db.users[c]||{};
     var tech=''; for(var i=0;i<db.sites.length;i++){ if(db.sites[i].card===c){ tech=db.sites[i].tech; break; } }
-    return '<tr><td data-label="Card No">'+esc(c)+'</td><td data-label="Tech">'+esc(tech)+'</td>'+
+    return '<tr><td data-label="Show"><input type="checkbox" '+(cardVisOf(c)?'checked':'')+' onchange="setCardVis('+qq(esc(c))+',this.checked)"></td><td data-label="Card No">'+esc(c)+'</td><td data-label="Tech">'+esc(tech)+'</td>'+
       '<td data-label="Password"><input value="'+esc(u.password||'')+'" onchange="setPw('+qq(esc(c))+',this.value)"></td>'+
       '<td data-label="Submitted">'+(u.submitted?'<span class="badge ok">Yes</span>':'<span class="badge">No</span>')+'</td>'+
       '<td data-label="Action"><div class="row"><button onclick="resetPw('+qq(esc(c))+')">Reset to last4</button>'+
@@ -939,23 +1226,36 @@ function usersTab(){
   }).join('');
   var vp2=(db.viewer&&db.viewer.password)||'Jitendra@123';
   var vu=(db.viewer&&db.viewer.username)||'JITENDRA';
-  return '<div class="msg i">Password and submitted lock can be managed here.</div>'+
-    '<div class="tw"><table><thead class="nofilter"><tr><th>Card No</th><th>Tech</th><th>Password (admin set)</th><th>Submitted</th><th></th></tr></thead><tbody>'+
-    (rows||'<tr><td colspan="5">No filler</td></tr>')+'</tbody></table></div>'+
+  return '<div class="msg i">Password and submitted lock can be managed here. "Show" tick = us card ka filler/tech ko data dikhega (tech view hide ho tab bhi).</div>'+
+    '<div class="row" style="margin-bottom:8px"><button class="g" onclick="setAllCardVis(1)">✅ Select All</button><button class="d" onclick="setAllCardVis(0)">🚫 Unselect All</button></div>'+
+    '<div class="tw"><table><thead class="nofilter"><tr><th>Show</th><th>Card No</th><th>Tech</th><th>Password (admin set)</th><th>Submitted</th><th></th></tr></thead><tbody>'+
+    (rows||'<tr><td colspan="6">No filler</td></tr>')+'</tbody></table></div>'+
     '<h2 style="font-size:15px;margin:22px 0 8px">View Only Login - Single Login (Technician / Viewer)</h2>'+
     '<div class="msg i">View wale ke liye sirf ek hi login hai. Yahan se uska username / password badal ya reset kar sakte hain.</div>'+
     '<div class="tw"><table><thead class="nofilter"><tr><th>Username</th><th>Password</th><th></th></tr></thead><tbody>'+
     '<tr><td data-label="Username">'+esc(vu)+' <span class="badge ok">View Only</span></td>'+
     '<td data-label="Password"><input value="'+esc(vp2)+'" onchange="setViewerPw(this.value)"></td>'+
     '<td data-label="Action"><button onclick="resetViewerPw()">Reset to Jitendra@123</button></td></tr>'+
-    '</tbody></table></div>';
+    '</tbody></table></div>'+teamMembersHtml()+techLoginsHtml();
 }
+function techLoginsHtml(){
+  ensureTechUsers();
+  var rows=Object.keys(db.techUsers).sort().map(function(k){ var t=db.techUsers[k];
+    return '<tr><td data-label="Technician">'+esc(t.name)+'</td><td data-label="Username"><input value="'+esc(t.username)+'" onchange="setTechUser('+qq(esc(k))+','+qq('username')+',this.value)"></td><td data-label="Password"><input value="'+esc(t.password)+'" onchange="setTechUser('+qq(esc(k))+','+qq('password')+',this.value)"></td><td data-label="Submitted">'+((db.techSub&&db.techSub[k])?'<span class="badge ok">Yes</span>':'<span class="badge">No</span>')+'</td><td data-label="Action"><button onclick="resetTechPw('+qq(esc(k))+')">Reset to default</button> <button onclick="toggleTechLock('+qq(esc(k))+')">'+((db.techSub&&db.techSub[k])?'Unlock':'Lock')+'</button></td></tr>'; }).join('');
+  return '<h2 style="font-size:15px;margin:22px 0 8px">Technician Logins</h2><div class="msg i">Admin yahan se kisi bhi tech ka password apni marzi se rakh / badal sakta hai. Tech khud bhi login ke baad apna password badal sakta hai (🔑 Change Your Password). Default: username = first name, password = naam ke pehle 3 letter.</div><div class="tw"><table><thead class="nofilter"><tr><th>Technician</th><th>Username</th><th>Password</th><th>Submitted</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function setTechUser(k,f,v){ v=String(v).trim(); if(!v) return render();
+  if(f==='username'){ for(var o in db.techUsers){ if(o!==k&&String(db.techUsers[o].username).toLowerCase()===v.toLowerCase()){ alert('Ye username pehle se hai'); return render(); } } }
+  db.techUsers[k][f]=v; save(); }
+function toggleTechLock(k){ if(!db.techSub) db.techSub={}; db.techSub[k]=db.techSub[k]?0:1; save(); render(); }
+function resetTechPw(k){ db.techUsers[k].password=k.split(' ')[0].slice(0,3); save(); render(); }
 function setPw(c,v){ db.users[c].password=v; db.users[c].mustChange=false; save(); }
 function setViewerPw(v){ if(!db.viewer) db.viewer={username:'JITENDRA',password:'Jitendra@123'}; db.viewer.password=v; save(); }
 function resetViewerPw(){ if(!db.viewer) db.viewer={username:'JITENDRA',password:'Jitendra@123'}; db.viewer.password='Jitendra@123'; save(); render(); }
 function resetPw(c){ db.users[c].password=last4(c); save(); render(); }
 function toggleLock(c){ db.users[c].submitted=!db.users[c].submitted; save(); render(); }
 
+/* ===== Columns & rights ===== */
 function colsTab(){
   var base=BASECOLS.map(function(c){
     return '<label class="chk"><input type="checkbox" '+(db.vis[c[0]]?'checked':'')+' onchange="setVis('+qq(c[0])+',this.checked)"> '+
@@ -977,8 +1277,27 @@ function colsTab(){
     '<div class="row" style="margin:10px 0"><button onclick="allVis(1)">Sab dikhao</button><button onclick="allVis(0)">Sab chhupao</button></div>'+
     '<h2 style="font-size:14px;margin:18px 0 8px">Date columns (max 3)</h2>'+
     '<div class="grid3">'+dates+'</div>'+
-    '<div style="margin-top:12px"><button class="p" '+(db.dates.length>=3?'disabled':'')+' onclick="addDate()">+ Date column</button></div>';
+    '<div style="margin-top:12px"><button class="p" '+(db.dates.length>=3?'disabled':'')+' onclick="addDate()">+ Date column</button></div>'+customColsHtml();
 }
+function customColsHtml(){
+  var tk=techNames();
+  var cards=db.cols.map(function(c,i){
+    var tl=tk.map(function(k){ return '<label class="chk" style="margin-top:4px"><input type="checkbox" '+((c.techs||[]).indexOf(k)>-1?'checked':'')+' onchange="setColTech('+i+','+qq(esc(k))+',this.checked)"> '+esc((db.techUsers[k]||{}).name||k)+'</label>'; }).join('');
+    var tp={text:'Text',number:'Number',select:'Dropdown'};
+    return '<div class="card" style="margin:0;max-width:none"><label>Column name</label><input value="'+esc(c.label)+'" onchange="setColF('+i+','+qq('label')+',this.value)">'+
+      '<label>Type</label><select onchange="setColF('+i+','+qq('type')+',this.value)">'+Object.keys(tp).map(function(t){ return '<option value="'+t+'"'+(c.type===t?' selected':'')+'>'+tp[t]+'</option>'; }).join('')+'</select>'+
+      '<label>Dropdown options (comma se, jaise DG,Non-DG)</label><input value="'+esc(c.options||'')+'" onchange="setColF('+i+','+qq('options')+',this.value)">'+
+      '<label class="chk" style="margin-top:8px"><input type="checkbox" '+(c.vis?'checked':'')+' onchange="setColF('+i+','+qq('vis')+',this.checked?1:0)"> Tech ko dikhe</label>'+
+      '<label class="chk" style="margin-top:6px"><input type="checkbox" '+(c.editable?'checked':'')+' onchange="setColF('+i+','+qq('editable')+',this.checked?1:0)"> Tech edit kar sake</label>'+
+      '<div class="small" style="margin:8px 0 2px">Kin technician ko dikhana hai? (koi tick nahi = sabko)</div>'+tl+
+      '<button class="d" style="margin-top:8px" onclick="delCol('+i+')">Delete</button></div>';
+  }).join('');
+  return '<h2 style="font-size:14px;margin:22px 0 8px">Custom columns (Tech ke liye)</h2><div class="grid3">'+cards+'</div>';
+}
+function addCol(){ return; /* NEW COLUMN wala extra column band - filling view me nahi chahiye */ }
+function setColF(i,f,v){ db.cols[i][f]=v; save(); render(); }
+function delCol(i){ if(!confirm('Column delete karein?')) return; db.cols.splice(i,1); save(); render(); }
+function setColTech(i,k,on){ var t=db.cols[i].techs||[], p=t.indexOf(k); if(on&&p<0) t.push(k); if(!on&&p>-1) t.splice(p,1); db.cols[i].techs=t; save(); }
 function setVis(k,v){ db.vis[k]=v?1:0; save(); render(); }
 function allVis(v){ for(var k in ALLVIS){ db.vis[k]=v?1:0; } db.dates.forEach(function(d){ d.vis=!!v; }); save(); render(); }
 function setDateLabel(i,v){ db.dates[i].label=v; save(); render(); }
@@ -1005,13 +1324,31 @@ function chAdminPw(){
   if(a!==b) return alert('Passwords do not match');
   db.admin.password=a; save(); alert('Admin password changed');
 }
+/* ===== Messages / Notifications (Admin <-> Tech / Filler) ===== */
+var showNotifs=0, openNotifId=null;
+function myKey(){ if(!session) return 'guest'; if(session.role==='admin') return 'admin'; if(session.role==='tech') return 'tech:'+(session.tech||''); if(session.role==='viewer') return 'viewer'; return 'filler:'+(session.card||''); }
+function myRoleLabel(){ if(!session) return ''; if(session.role==='admin') return 'Admin'; if(session.role==='tech') return (db.techUsers[session.tech]||{}).name||'Technician'; if(session.role==='viewer') return teamName(session.team)||'Jitendra'; return 'Filler '+(session.card||''); }
+function fmtDate(ts){ try{ return new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function notifForMe(n){ var r=session?session.role:''; if(r==='admin'||r==='viewer') return true; if(!n.to||n.to==='all') return true; if(r==='tech'&&n.to==='tech') return true; if(r===''&&n.to==='filler') return true; if(r==='filler'&&n.to==='filler') return true; return false; }
+function notifUnread(n){ return notifForMe(n)&&!(n.readBy&&n.readBy[myKey()]); }
+function unreadCount(){ return (db.notifs||[]).filter(notifUnread).length; }
+function updateAppBadge(){ var n=unreadCount(); try{ if(navigator.setAppBadge){ if(n>0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } }catch(e){} try{ document.title = n>0 ? '('+n+') EB Master - Notification' : 'EB Master'; }catch(e){} }
+function toggleNotifs(){ showNotifs=!showNotifs; render(); }
+function sendNotif(){ var el=document.getElementById('nt_text'), toEl=document.getElementById('nt_to'), out=document.getElementById('ntmsg'); var txt=el?el.value.trim():''; if(!txt){ out.innerHTML='<div class="msg e">Message likho</div>'; return; } db.notifs=db.notifs||[]; db.notifs.unshift({id:'N'+Date.now(), text:txt, from:'Admin', to:toEl?toEl.value:'all', at:Date.now(), replies:[], readBy:{admin:1}}); save(); out.innerHTML='<div class="msg o">Message bhej diya - sabke notification me aa gaya.</div>'; render(); }
+function sendNotifReply(id){ var el=document.getElementById('nt_reply_'+id); if(!el) return; var txt=el.value.trim(); if(!txt) return; var n=null; (db.notifs||[]).forEach(function(x){ if(x.id===id) n=x; }); if(!n) return; n.replies=n.replies||[]; n.replies.push({from:myRoleLabel(), who:myKey(), text:txt, at:Date.now()}); n.readBy=n.readBy||{}; n.readBy[myKey()]=1; if(session.role!=='admin'){ delete n.readBy.admin; } else { Object.keys(n.readBy||{}).forEach(function(k){ if(k!=='admin') delete n.readBy[k]; }); } save(); render(); }
+function openNotif(id){ var n=null; (db.notifs||[]).forEach(function(x){ if(x.id===id) n=x; }); if(!n) return; openNotifId=(openNotifId===id?null:id); if(openNotifId){ n.readBy=n.readBy||{}; n.readBy[myKey()]=1; save(); } render(); }
+function notifItemHtml(n){ var un=notifUnread(n), open=(openNotifId===n.id); var toTxt=(n.to==='tech'?'Technicians':n.to==='filler'?'Fillers':'All (Tech + Filler)'); var rp=(n.replies||[]).map(function(r){ return '<div class="nt-reply"><b>'+esc(r.from)+'</b> <span class="small">'+fmtDate(r.at)+'</span><div>'+esc(r.text)+'</div></div>'; }).join(''); var detail=open?('<div class="nt-detail">'+rp+'<div class="row" style="margin-top:6px"><input id="nt_reply_'+esc(n.id)+'" placeholder="Reply likho..." style="flex:1"><button class="p" onclick="sendNotifReply('+qq(n.id)+')">Reply</button></div></div>'):''; return '<div class="nt-item'+(un?' un':'')+'" onclick="openNotif('+qq(n.id)+')"><div class="row" style="align-items:center"><b>'+esc(n.from)+'</b><span class="small">To: '+toTxt+'</span><span style="flex:1"></span><span class="small">'+fmtDate(n.at)+'</span>'+(un?'<span class="nt-new">NEW</span>':'')+'</div><div class="nt-text">'+esc(n.text)+'</div>'+((n.replies||[]).length?'<div class="small">'+n.replies.length+' replies - click karke dekho</div>':'<div class="small">Click karke reply karo</div>')+detail+'</div>'; }
+function notifPanel(){ if(!showNotifs) return ''; var list=(db.notifs||[]).filter(notifForMe); var body=list.length?list.map(notifItemHtml).join(''):'<div class="msg i">Abhi koi message nahi hai.</div>'; return '<div class="nt-panel"><div class="row" style="align-items:center"><h2 style="font-size:15px">🔔 Notifications</h2><span style="flex:1"></span><button onclick="toggleNotifs()">✕ Close</button></div>'+body+'</div>'; }
+function msgsTab(){ var list=db.notifs||[]; var body=list.length?list.map(notifItemHtml).join(''):'<div class="msg i">Abhi koi message nahi bheja.</div>'; return '<h2 style="font-size:15px">Messages / Chat - Admin</h2><div class="msg i">Yahan se likha message Tech aur Filler ke notification me <b>date ke saath</b> jayega. Wo reply karenge to yahin dikhega aur admin ke bell pe count badhega.</div><div class="card" style="max-width:none"><label>Kisko bhejna hai?</label><select id="nt_to"><option value="all">All - Tech + Filler</option><option value="tech">Sirf Technicians</option><option value="filler">Sirf Fillers</option></select><label>Message *</label><textarea id="nt_text" rows="3" placeholder="e.g. Kal subah 9 baje tak diesel reading bharna hai..." style="width:100%"></textarea><button class="p" style="margin-top:8px" onclick="sendNotif()">📩 Send Message</button><div id="ntmsg"></div></div><h2 style="font-size:15px;margin:16px 0 8px">Bheje hue Messages (click karke reply dekho)</h2>'+body; }
+
 function render(err){
   var h=document.getElementById('hdr');
-  h.innerHTML = session ? '<span class="small" style="color:#bbb">'+(session.role==='admin'?'admin':session.role==='viewer'?'Jitendra (View Only)':esc(cardDisp(session.card)))+'</span>' : '';
+  var _u=session?unreadCount():0; h.innerHTML = session ? '<button type="button" class="nt-bell" onclick="toggleNotifs()" title="Notifications">🔔'+(_u?'<b class="nt-badge">'+_u+'</b>':'')+'</button><span class="small" style="color:#bbb">'+(session.role==='admin'?'admin':session.role==='viewer'?(teamName(session.team)||'Jitendra')+' (View Only)':(session.tech&&db.techUsers[session.tech]?esc(db.techUsers[session.tech].name):esc(cardDisp(session.card))))+'</span>'+notifPanel() : ''; updateAppBadge();
   var app=document.getElementById('app');
   if(!session){ app.innerHTML=(welcomed||err)?loginView(err):welcomeView(); return; }
   if(session.role==='admin'){ app.innerHTML=adminView(); return; }
   if(session.role==='viewer'){ app.innerHTML=viewerView(); return; }
+  if(session.role==='tech'){ app.innerHTML=techView(); return; }
   app.innerHTML=fillerView(session.card);
 }
 document.addEventListener('keydown',function(e){
@@ -1032,7 +1369,7 @@ window.addEventListener('storage',function(e){ if(e.key===KEY) liveSync(); });
 setInterval(liveSync,2000);
 
 var deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e; var b=document.getElementById('inst'); if(b) b.style.display='inline-block'; });
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e; window.deferredPrompt=e; var b=document.getElementById('inst'); if(b) b.style.display='inline-block'; });
 document.getElementById('inst').onclick=function(){ if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; document.getElementById('inst').style.display='none'; }); };
 window.addEventListener('appinstalled',function(){ document.getElementById('inst').style.display='none'; });
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
