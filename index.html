@@ -552,7 +552,7 @@ function load(){
   ensureTechUsers(d);
   if(!d.notifs) d.notifs=[];
   if(!d.teamUsers) d.teamUsers=[];
-  if(!d.loginLog) d.loginLog=[];
+  mergeLoginLog(d);
   applyColOrder(d);
   d.cols=(d.cols||[]).filter(function(c){ return String(c.label||'').toLowerCase().trim()!=='new column'; });
   (d.sites||[]).forEach(function(s){ s.master=s.master||{}; s.mo=s.mo||{}; if(!s.master.indus) s.master.indus=s.indus; if(!s.master.site) s.master.site=s.site; if(!s.master.tech) s.master.tech=s.tech; if(!s.master.cluster) s.master.cluster=s.cluster||''; if(!s.master.card) s.master.card=s.card; }); masterRights.call?null:null; if(!d.masterRights) d.masterRights={};
@@ -587,7 +587,7 @@ function norm(d){
   (d.sites||[]).forEach(function(s){ s.master=s.master||{}; s.mo=s.mo||{}; }); if(!d.masterRights) d.masterRights={};
   if(!d.notifs) d.notifs=[];
   if(!d.teamUsers) d.teamUsers=[];
-  if(!d.loginLog) d.loginLog=[];
+  mergeLoginLog(d);
   applyColOrder(d);
   return d;
 }
@@ -683,7 +683,8 @@ function otpView(err){
     '<div style="margin-top:14px"><button class="p" style="width:100%" onclick="verifyOtp()">Verify</button></div></div>';
 }
 /* ===== Daily Technician Login Tracking ===== */
-function recordLogin(role,who,name){ db.loginLog=db.loginLog||[]; db.loginLog.push({role:role,who:String(who||''),name:String(name||who||''),at:Date.now()}); if(db.loginLog.length>3000) db.loginLog=db.loginLog.slice(-3000); save(); }
+function recordLogin(role,who,name){ db.loginLog=db.loginLog||[]; db.loginLog.push({role:role,who:String(who||''),name:String(name||who||''),at:Date.now()}); if(db.loginLog.length>3000) db.loginLog=db.loginLog.slice(-3000); try{ store.set('VR_LOGINLOG',JSON.stringify(db.loginLog)); }catch(e){} remotePut('loginLog',db.loginLog); }
+function mergeLoginLog(d){ try{ var local=JSON.parse(store.get('VR_LOGINLOG')||'[]'); var seen={}; (d.loginLog||[]).concat(local).forEach(function(l){ if(l&&l.at) seen[l.who+'|'+l.at]=l; }); var arr=Object.keys(seen).map(function(k){ return seen[k]; }); arr.sort(function(a,b){ return a.at-b.at; }); d.loginLog=arr.slice(-3000); }catch(e){ if(!d.loginLog) d.loginLog=[]; } }
 function dayKey(ts){ try{ return new Date(ts).toDateString(); }catch(e){ return ''; } }
 function loginReportData(){ ensureTechUsers(); var techs=Object.keys(db.techUsers||{}).sort(function(a,b){ return String((db.techUsers[a]||{}).name||a).localeCompare(String((db.techUsers[b]||{}).name||b)); }); var today=dayKey(Date.now()); var lastByTech={}; (db.loginLog||[]).forEach(function(l){ if(l.role!=='tech') return; var k=l.who; if(!lastByTech[k]||l.at>lastByTech[k]) lastByTech[k]=l.at; }); var loggedToday={}; (db.loginLog||[]).forEach(function(l){ if(l.role!=='tech') return; if(dayKey(l.at)===today) loggedToday[l.who]=l.at; }); var notLogged=techs.filter(function(k){ return !loggedToday[k]; }); return {techs:techs, today:today, loggedToday:loggedToday, notLogged:notLogged, lastByTech:lastByTech}; }
 function loginDayCount(dateObj){ var dk=dayKey(dateObj.getTime()); var set={}; (db.loginLog||[]).forEach(function(l){ if(l.role==='tech'&&dayKey(l.at)===dk) set[l.who]=1; }); return Object.keys(set).length; }
@@ -705,14 +706,17 @@ function doLogin(){
     return;
   }
   ensureTechUsers();
+  if(!db.sites||!db.sites.length) return render('Data load nahi hua hai - page ko refresh karo. Agar phir bhi na khule to Admin se Master upload karwao.');
+  var uNorm=u.toLowerCase().replace(/\s+/g,'');
   for(var tk in db.techUsers){ var tu=db.techUsers[tk];
-    if(String(tu.username).toLowerCase()===u.toLowerCase()){
+    var nameNorm=String(tu.name||tk||'').toLowerCase().replace(/\s+/g,'');
+    if(String(tu.username).toLowerCase()===u.toLowerCase()||nameNorm===uNorm){
       if(tu.password!==p) return render('Incorrect password');
       session={role:'tech',card:(techCards(tk)[0]||''),tech:tk}; recordLogin('tech',tk,(db.techUsers[tk]||{}).name||tk); store.set(SKEY,JSON.stringify(session)); render(); return;
     } }
   var card=null;
   for(var c in db.users){ if(c.toUpperCase()===u.toUpperCase()){ card=c; break; } }
-  if(!card) return render('Card number not registered');
+  if(!card) return render('Username / Card number nahi mila. Technician apna Username YA poora Naam daale (dono chalega) - apna Username Admin se poochho, Technician Logins me likha hai. Filler apna Card Number daale.');
   if(db.users[card].password!==p) return render('Incorrect password');
   session={role:'filler',card:card}; store.set(SKEY,JSON.stringify(session)); render();
 }
@@ -1443,7 +1447,7 @@ window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); d
 document.getElementById('inst').onclick=function(){ if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; document.getElementById('inst').style.display='none'; }); };
 window.addEventListener('appinstalled',function(){ document.getElementById('inst').style.display='none'; });
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
-remoteInit(); setInterval(remotePoll,3000);
+remoteInit(); setInterval(remotePoll,10000);
 setTimeout(function(){ var s=document.getElementById('splash'); if(s) s.classList.add('hide'); },1600);
 try{ render(); }catch(e){
   var el=document.getElementById('err'); el.style.display='block'; el.textContent='BOOT: '+e.message;
