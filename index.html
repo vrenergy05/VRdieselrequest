@@ -456,12 +456,17 @@ table.cr-tbl{table-layout:fixed!important;width:100%!important;min-width:780px;b
 .tw-master tr:nth-child(even) td.mc-indus,.tw-master tr:nth-child(even) td.mc-site{background:#f8fafc!important}
 .tw-master td.mc-indus.lockedcell,.tw-master td.mc-site.lockedcell{background:#f1f5f9!important}
 
-/* ===== FILLER: thead me sirf ek header row (freeze), OK/NOT OK filter bar upar chipki rahegi ===== */
-.mfbar{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;align-items:center!important;position:sticky!important;top:calc(50px + env(safe-area-inset-top,0px))!important;z-index:6!important;background:var(--bg)!important;padding:6px 0 8px!important;margin-bottom:4px!important}
-.mfbar input[type="search"]{flex:1!important;min-width:0!important;min-height:42px!important;padding:8px 12px!important;font-size:14px!important;border-radius:12px!important}
-.mfbar select{width:140px!important;flex:0 0 auto!important;min-height:42px!important;font-size:14px!important;border-radius:12px!important;padding:0 6px!important}
-.ft.fit thead{position:static!important}
-.ft.fit thead th{position:sticky!important;top:calc(106px + env(safe-area-inset-top,0px))!important;z-index:4!important;background:#222!important;color:#fff!important}
+/* ===== FILLER: upar wali duplicate bar hatao, header freeze, OK/NOT OK filter table me dikhe ===== */
+.mfbar{display:none!important}
+.ft.fit table{display:table!important;width:max-content!important;min-width:100%!important;border-collapse:collapse!important}
+.ft.fit thead{display:table-header-group!important;position:sticky!important;top:calc(54px + env(safe-area-inset-top,0px))!important;z-index:4!important;background:#222!important}
+.ft.fit thead tr{display:table-row!important}
+.ft.fit thead tr:first-child th{background:#222!important;color:#fff!important;position:static!important}
+.ft.fit thead tr.vfr th{background:#f8fafc!important;color:#0f172a!important;position:static!important}
+.ft.fit thead tr.vfr th input,.ft.fit thead tr.vfr th select{display:block!important;width:100%!important;min-height:28px!important;font-size:11px!important;padding:2px 4px!important;background:#fff!important;border:1px solid #cfd6e2!important;border-radius:5px!important;color:#0f172a!important}
+.ft.fit tbody{display:table-row-group!important}
+.ft.fit tbody tr{display:table-row!important}
+.ft.fit tbody td{display:table-cell!important}
 </style>
 </head>
 <body><div class="vrone-splash" id="splash"><div class="vrone-name">VR <span>ONE</span></div><div class="gold-line"></div><div class="vrone-sub">Energy Department</div></div><script>try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});});} if(window.caches){caches.keys().then(function(ks){caches.delete(k);});});}}catch(e){} setTimeout(function(){var s=document.getElementById('splash');if(s)s.classList.add('hide');},1800);</script>
@@ -949,7 +954,7 @@ function fillerView(card){
   h+='<div class="row" style="margin-bottom:10px"><span class="pill">Technician-wise Total: '+_ts.total+' L</span><span class="pill">Filled: '+_ts.filled+' entries</span></div>';
   h+=dlists(rows.map(function(o){return o.s;}),cols.map(function(c){return c[0];}));
   h+='<div class="mfbar"><input type="search" placeholder="Search: ID / Site / Tech" value="'+esc(fq)+'" oninput="filterFiller(this.value)">'+reqSel('filterFiller()')+'</div>';
-  h+='<div class="tw ft fit"><table>'+cg(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(xcols.map(function(){return 'x';})).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
+  h+='<div class="tw ft fit"><table>'+cg(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(xcols.map(function(){return 'x';})).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr><tr class="vfr">'+head2+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
   h+='<div class="mtabs"><button class="'+(fillerTab==='diesel'?'on':'')+'" onclick="fillerTab=\'diesel\';render()">⛽ Diesel Data</button><button class="'+(fillerTab==='master'?'on':'')+'" onclick="fillerTab=\'master\';render()">📋 Master (Tech-wise)</button></div>';
   if(!frozen) h+='<div class="sticky-submit"><button class="g" onclick="openSubmitModal()">Submit &amp; Lock for the Day →</button></div>';
   return h;
