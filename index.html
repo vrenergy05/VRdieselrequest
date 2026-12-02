@@ -535,6 +535,11 @@ table.cr-tbl{table-layout:fixed!important;width:100%!important;min-width:780px;b
   #app .ft.fit tbody td.k-site .sn{text-align:center}
   #app .ft.fit thead tr:first-child th{font-size:9.5px!important}
 }
+
+/* ===== v6: admin Data + Viewer table: header ab 54px neeche nahi khiskta (blank gap + hidden first row fix) ===== */
+#app .tw.fit:not(.ft){max-height:calc(100vh - 150px)!important;overflow:auto!important}
+#app .tw.fit:not(.ft) thead{top:0!important;position:sticky!important}
+#app .tw.fit:not(.ft) th{top:0!important}
 </style>
 </head>
 <body><div class="vrone-splash" id="splash"><div class="vrone-name">VR <span>ONE</span></div><div class="gold-line"></div><div class="vrone-sub">Energy Department</div></div><script>try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});});} if(window.caches){caches.keys().then(function(ks){caches.delete(k);});});}}catch(e){} setTimeout(function(){var s=document.getElementById('splash');if(s)s.classList.add('hide');},1800);</script>
@@ -1240,7 +1245,17 @@ function dataTab(){
     '<button onclick="filters={};refreshData()">Filters clear</button>'+
     '<span class="small">Column headers me filter - site id, tech, ok/not ok, status sab par.</span></div>'+
     dlists(db.sites,BASECOLS.map(function(c){return c[0];}))+
-    '<div class="tw fit"><table>'+cg(BASECOLS.map(function(c){return c[0];}).concat(db.dates.map(function(){return 'date';})).concat(db.cols.map(function(){return 'x';})).concat(['remark','status']))+'<thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="20">No rows</td></tr>')+'</tbody></table></div>';
+    '<div class="tw fit"><table>'+cg(BASECOLS.map(function(c){return c[0];}).concat(db.dates.map(function(){return 'date';})).concat(db.cols.map(function(){return 'x';})).concat(['remark','status']))+'<thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="20">No rows</td></tr>')+'</tbody></table></div>'+(rows.length?'':dataWhyEmpty());
+}
+/* data kyun nahi dikh raha - exact wajah dikhata hai */
+function dataWhyEmpty(){
+  var total=db.sites.length, techHidden=0, filtHidden=0;
+  db.sites.forEach(function(x){ if(!techVisOf(x.tech||'Unknown')) techHidden++; else if(!matchFilter(x)) filtHidden++; });
+  var m='<div class="msg e" style="margin-top:10px"><b>Data kyun nahi dikh raha:</b><br>Database me total sites: <b>'+total+'</b>';
+  if(!total){ m+='<br>Database me koi site hai hi nahi (0). <b>CSV Upload</b> tab se data dobara upload karo - fillers ka submit kiya hua data wahi dikhega jab sites database me hongi.</div>'; return m; }
+  m+=' | Technician View se hidden: <b>'+techHidden+'</b> | Filters se hidden: <b>'+filtHidden+'</b></div>';
+  m+='<div class="row" style="margin-top:8px">'+(techHidden?'<button class="g" onclick="setAllTechVis(1)">Sab Technician show karo</button>':'')+(filtHidden?'<button onclick="filters={};refreshData()">Filters clear</button>':'')+'</div>';
+  return m;
 }
 function refreshData(){
   var ae=document.activeElement, idx=-1, pos=0, ins=document.querySelectorAll('#app thead input, #app .fg input');
