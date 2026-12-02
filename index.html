@@ -660,7 +660,21 @@ function remotePut(path,v){
   var done=function(){ pending=Math.max(0,pending-1); };
   fetch(DB_URL.replace(/\/$/,'')+'/db'+(path?'/'+path:'')+'.json',{method:'PUT',body:JSON.stringify(v)}).then(done).catch(done);
 }
-function applyColOrder(d){ if(!d||!d.masterColOrder||!d.masterColOrder.length||!MASTER_COLS) return; var ord={}; d.masterColOrder.forEach(function(k,i){ ord[k]=i; }); MASTER_COLS.sort(function(a,b){ return ((ord[a.key]==null?9999:ord[a.key])-(ord[b.key]==null?9999:ord[b.key])); }); }
+function prettyKey(k){ return String(k).replace(/_+/g,' ').replace(/\b[a-z]/g,function(m){ return m.toUpperCase(); }); }
+/* custom Master columns ko database se wapas banao (pehle sirf memory me the, reload/sync par gayab ho jate the) */
+function restoreMasterCols(d){
+  if(!d||typeof MASTER_COLS==='undefined'||!MASTER_COLS) return;
+  var have={}; MASTER_COLS.forEach(function(c){ have[c.key]=1; });
+  function add(k,label,grp){ k=String(k==null?'':k); if(!k||have[k]) return; have[k]=1; MASTER_COLS.push({key:k,label:label||prettyKey(k),group:grp||'Site',custom:1}); }
+  (d.masterCustomCols||[]).forEach(function(c){ if(c&&c.key) add(c.key,c.label,c.group); });
+  Object.keys(d.masterRights||{}).forEach(function(k){ add(k); });
+  (d.masterColOrder||[]).forEach(function(k){ add(k); });
+  (d.sites||[]).forEach(function(x){ Object.keys(x.master||{}).forEach(function(k){ add(k); }); });
+  if(!d.masterCustomCols) d.masterCustomCols=[];
+  var std={}; d.masterCustomCols.forEach(function(c){ std[c.key]=1; });
+  MASTER_COLS.forEach(function(c){ if(c.custom&&!std[c.key]){ std[c.key]=1; d.masterCustomCols.push({key:c.key,label:c.label,group:c.group}); } });
+}
+function applyColOrder(d){ restoreMasterCols(d); if(!d||!d.masterColOrder||!d.masterColOrder.length||!MASTER_COLS) return; var ord={}; d.masterColOrder.forEach(function(k,i){ ord[k]=i; }); MASTER_COLS.sort(function(a,b){ return ((ord[a.key]==null?9999:ord[a.key])-(ord[b.key]==null?9999:ord[b.key])); }); }
 function norm(d){
   d.sites=(d.sites||[]).filter(function(x){return x;});
   d.cols=(d.cols||[]).filter(function(c){ return String(c.label||'').toLowerCase().trim()!=='new column'; });
@@ -742,7 +756,7 @@ function ensureTechUsers(d){
   });
 }
 function techNames(){ ensureTechUsers(); return Object.keys(db.techUsers).sort(); }
-function techCards(k){ var seen={},out=[]; db.sites.forEach(function(s){ if(nkey(s.tech)===k&&!seen[s.card]){ seen[s.card]=1; if(cardVisOf(s.card)) out.push(s.card); } }); return out; }
+function techCards(k){ var seen={},out=[]; db.sites.forEach(function(s){ if(nkey(s.tech)===k&&!seen[s.card]){ seen[s.card]=1; if(techVisOf(s.tech||'Unknown')&&cardVisOf(s.card)) out.push(s.card); } }); return out; }
 function myCards(){ var T=session&&session.tech; return T?techCards(T):(session&&cardVisOf(session.card)?[session.card]:[]); }
 function changeTechPw(){
   var a=prompt('New password (min 3):'); if(!a||a.length<3) return;
@@ -899,7 +913,8 @@ function xInput(c,i,v){
 var techTab='diesel';
 function techDieselView(){ var T=session&&session.tech; var rows=db.sites.filter(function(s){ return !T||nkey(s.tech)===T; }).filter(function(s){ return !techDieselFilter|| (s.site+' '+s.indus).toLowerCase().indexOf(techDieselFilter.toLowerCase())>-1; }); var totFS=0,totSN=0,totVar=0,nVar=0; rows.forEach(function(s){ var fs=numNA0(s.stock), sn=numNA0(s.cur); totFS+=fs; totSN+=sn; totVar+=Math.max(0,sn-fs); nVar++; }); var body=rows.map(function(s){ var fs=parseFloat(s.stock), sn=parseFloat(s.cur); var vr=Math.max(0,Math.round((numNA0(s.cur)-numNA0(s.stock))*100)/100); var vc=(shouldBlinkVariance(s)?' class="alert-var-cell"':''); return '<tr><td data-label="ID">'+esc(s.indus)+'</td><td data-label="Site Name">'+esc(s.site)+'</td><td data-label="Fuel Sensor Stock">'+esc(s.stock)+'</td><td data-label="SNMP Stock">'+esc(s.cur)+'</td><td data-label="Variance (SNMP - FS)"'+vc+'>'+(vr===''?'':vr)+'</td><td data-label="Tech">'+esc(s.tech)+'</td></tr>'; }).join(''); return '<div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Search: Site / ID" value="'+esc(techDieselFilter)+'" oninput="techDieselFilter=this.value;render()"><span class="badge">'+rows.length+' sites</span><span class="badge">FS Total: '+totFS+'</span><span class="badge">SNMP Total: '+totSN+'</span><span class="badge">Variance Total: '+totVar+'</span></div><div class="tw"><table><thead class="nofilter"><tr><th>ID</th><th>Site Name</th><th>Fuel Sensor Stock</th><th>SNMP Stock</th><th>Variance</th><th>Tech</th></tr></thead><tbody>'+(body||'<tr><td colspan="6">No sites</td></tr>')+'</tbody></table></div>'; }
 var techDieselFilter='';
-function techView(){ var T=session&&session.tech; var tabs='<div class="tabs"><button class="'+(techTab==='diesel'?'on':'')+'" onclick="techTab=\'diesel\';render()">⛽ Diesel</button><button class="'+(techTab==='master'?'on':'')+'" onclick="techTab=\'master\';render()">📋 Master Data</button></div>'; var head='<div class="row" style="margin-bottom:10px"><span style="flex:1"></span><button onclick="showTechPw=1;render()">🔑 Change Your Password</button><button class="d" onclick="logout()">Logout</button></div>'+techPwCard(); if(techTab==='master'){ return head+tabs+masterTechView(); } return head+tabs+techDieselView(); }
+function techView(){ var T=session&&session.tech; var tabs='<div class="tabs"><button class="'+(techTab==='diesel'?'on':'')+'" onclick="techTab=\'diesel\';render()">⛽ Diesel</button><button class="'+(techTab==='master'?'on':'')+'" onclick="techTab=\'master\';render()">📋 Master Data</button></div>'; var head='<div class="row" style="margin-bottom:10px"><span style="flex:1"></span><button onclick="showTechPw=1;render()">🔑 Change Your Password</button><button class="d" onclick="logout()">Logout</button></div>'+techPwCard(); if(T&&techHiddenFor(T)) return head+'<div class="msg i">Admin ne abhi aapka data hide kiya hai.</div>'; if(techTab==='master'){ return head+tabs+masterTechView(); } return head+tabs+techDieselView(); }
+function techHiddenFor(T){ var any=false, vis=false; db.sites.forEach(function(s){ if(nkey(s.tech)===T){ any=true; if(techVisOf(s.tech||'Unknown')) vis=true; } }); return any&&!vis; }
 /* ===== STANDARD MASTER (EB + Diesel) ===== */
 var fillerTab='diesel', masterTechFilter='', masterAdminFilter='';
 var MASTER_COLS=[
@@ -961,7 +976,7 @@ function masterTab(){ var r=masterRights(); var st=function(c){ var x=r[c.key]||
 function setCrCheck(k,which,v){ var r=masterRights(); if(!r[k]) r[k]={vis:1,edit:0,adminEdit:1}; if(which==='read'){ r[k].vis=v?1:0; if(!v) r[k].edit=0; } if(which==='edit'){ r[k].edit=v?1:0; if(v) r[k].vis=1; } if(which==='hide'){ r[k].vis=v?0:1; if(v) r[k].edit=0; } save(); render(); }
 function setAllCr(which,v){ var r=masterRights(); MASTER_COLS.forEach(function(c){ if(!r[c.key]) r[c.key]={vis:1,edit:0,adminEdit:1}; if(which==='read'){ r[c.key].vis=v?1:0; if(!v) r[c.key].edit=0; } if(which==='edit'){ r[c.key].edit=v?1:0; if(v) r[c.key].vis=1; } if(which==='hide'){ r[c.key].vis=v?0:1; if(v) r[c.key].edit=0; } }); save(); render(); }
 function moveMasterCol(k,dir){ var idx=-1; MASTER_COLS.forEach(function(c,i){ if(c.key===k) idx=i; }); if(idx<0) return; var j=idx+dir; if(j<0||j>=MASTER_COLS.length) return; var tmp=MASTER_COLS[idx]; MASTER_COLS[idx]=MASTER_COLS[j]; MASTER_COLS[j]=tmp; db.masterColOrder=MASTER_COLS.map(function(c){ return c.key; }); save(); render(); }
-function addMasterCol(){ var name=document.getElementById('nc_name').value.trim(), grp=document.getElementById('nc_group').value.trim()||'Site', out=document.getElementById('ncmsg'); if(!name){ out.innerHTML='<div class="msg e">Column Name likho</div>'; return; } var key=name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); if(!key){ out.innerHTML='<div class="msg e">Column Name me letter / number chahiye</div>'; return; } var dup=false; MASTER_COLS.forEach(function(c){ if(c.key===key) dup=true; }); if(dup){ out.innerHTML='<div class="msg e">Ye column pehle se hai</div>'; return; } var rd=document.getElementById('nc_read').checked, ed=document.getElementById('nc_edit').checked, hd=document.getElementById('nc_hide').checked; var vis=hd?0:(rd||ed?1:0), edt=(hd?0:(ed?1:0)); MASTER_COLS.push({key:key,label:name,group:grp}); var r=masterRights(); r[key]={vis:vis,edit:edt,adminEdit:1}; db.masterColOrder=MASTER_COLS.map(function(c){ return c.key; }); save(); out.innerHTML='<div class="msg o">Column add ho gaya - sabse last me.</div>'; render(); }
+function addMasterCol(){ var name=document.getElementById('nc_name').value.trim(), grp=document.getElementById('nc_group').value.trim()||'Site', out=document.getElementById('ncmsg'); if(!name){ out.innerHTML='<div class="msg e">Column Name likho</div>'; return; } var key=name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); if(!key){ out.innerHTML='<div class="msg e">Column Name me letter / number chahiye</div>'; return; } var dup=false; MASTER_COLS.forEach(function(c){ if(c.key===key) dup=true; }); if(dup){ out.innerHTML='<div class="msg e">Ye column pehle se hai</div>'; return; } var rd=document.getElementById('nc_read').checked, ed=document.getElementById('nc_edit').checked, hd=document.getElementById('nc_hide').checked; var vis=hd?0:(rd||ed?1:0), edt=(hd?0:(ed?1:0)); MASTER_COLS.push({key:key,label:name,group:grp,custom:1}); db.masterCustomCols=db.masterCustomCols||[]; db.masterCustomCols.push({key:key,label:name,group:grp}); var r=masterRights(); r[key]={vis:vis,edit:edt,adminEdit:1}; db.masterColOrder=MASTER_COLS.map(function(c){ return c.key; }); save(); out.innerHTML='<div class="msg o">Column add ho gaya - sabse last me.</div>'; render(); }
 function addMasterSite(){ var id=document.getElementById('ns_indus').value.trim(), site=document.getElementById('ns_site').value.trim(), tech=document.getElementById('ns_tech').value.trim(), cl=document.getElementById('ns_cluster').value.trim(), card=document.getElementById('ns_card').value.trim()||id, dg=document.getElementById('ns_dg').value; var out=document.getElementById('nsmsg'); if(!id||!site||!tech){ out.innerHTML='<div class="msg e">INDUS ID, Site Name aur Technician zaroori hai</div>'; return; } if(db.sites.some(function(s){ return String(s.indus).toLowerCase()===id.toLowerCase(); })){ out.innerHTML='<div class="msg e">Ye INDUS ID pehle se hai</div>'; return; } var s={indus:id,site:site,stock:'',card:card,cur:'',req:'ok',hrs:'',avg:'',tech:tech,cluster:cl,vals:{},x:{},xo:{},remark:'',master:{indus:id,site:site,tech:tech,cluster:cl,card:card,dg:dg},mo:{indus:id,site:site,tech:tech,cluster:cl,card:card,dg:dg}}; db.sites.push(s); if(!db.users[card]) db.users[card]={password:last4(card),mustChange:true,submitted:false}; ensureTechUsers(); save(); out.innerHTML='<div class="msg o">Site add ho gayi. Ab uski baaki detail Master table me bhar sakte ho.</div>'; render(); }
 
 var showTechPw=0;
@@ -1163,9 +1178,7 @@ function setAllTechVis(v){
 function cardVisOf(card){
   if(!db.cardVis) db.cardVis={};
   if(db.cardVis[card]!==undefined) return !!db.cardVis[card];
-  var t='Unknown';
-  for(var i=0;i<db.sites.length;i++){ if(db.sites[i].card===card){ t=db.sites[i].tech||'Unknown'; break; } }
-  return !!techVisOf(t);
+  return true; /* filler ka right sirf Fillers / Passwords tab se - Technician View se alag */
 }
 function setCardVis(c,v){ if(!db.cardVis) db.cardVis={}; db.cardVis[c]=v?1:0; save(); render(); }
 function setAllCardVis(v){
@@ -1182,7 +1195,7 @@ function techViewTab(){
     var totVar=0; db.sites.forEach(function(s){ if((s.tech||'Unknown')===k) totVar+=varianceOf(s); });
     return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;background:#fff"><label class="chk" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" '+(techVisOf(k)?'checked':'')+' onchange="setTechVis('+qq(esc(k))+',this.checked)"> <b>'+esc(k)+'</b></label><span class="small" style="flex:1">'+cnt+' sites | Variance: '+totVar+' L</span></div>';
   }).join('');
-  return '<div class="msg i">Tick wala technician Data / Viewer / JPEG me dikhega. Unticked technician hide ho jayega. Filler login me card ka alag right "Fillers / Passwords" tab me hai (wo tech view se upar chalta hai).</div>'+
+  return '<div class="msg i">Tick wala technician ka data Technician login aur Viewer / JPEG me dikhega. Unticked technician ka data technician aur viewer se hide hoga. Admin Data tab me hamesha sab dikhega, aur Filler apna data dekh kar submit kar sakta hai (uska right "Fillers / Passwords" tab ke Show se alag chalta hai) - dono alag hain.</div>'+
     '<h2 style="font-size:15px;margin:12px 0 8px">Technician View - Show / Hide</h2>'+
     '<div class="row" style="margin-bottom:10px"><button class="g" onclick="setAllTechVis(1)">✅ Select All (Sab dikhao)</button><button class="d" onclick="setAllTechVis(0)">🚫 Unselect All (Sab chhupao)</button></div>'+
     '<div style="max-width:520px">'+(rows||'<div class="msg i">No technician</div>')+'</div>';
@@ -1216,7 +1229,7 @@ function matchFilter(s){
 }
 function fInput(col){ return '<input '+(col==='remark'?'':'list="dl_'+col+'" ')+'value="'+esc(filters[col]||'')+'" oninput="filters['+qq(col)+']=this.value;refreshData()">'; }
 function dataTab(){
-  var rows=db.sites.map(function(s,i){ return {s:s,i:i}; }).filter(function(o){ return matchFilter(o.s) && techVisOf(o.s.tech||'Unknown'); });
+  var rows=db.sites.map(function(s,i){ return {s:s,i:i}; }).filter(function(o){ return matchFilter(o.s); });
   var head='<tr>';
   BASECOLS.forEach(function(c){
     if(c[0]==='req'){
@@ -1250,11 +1263,11 @@ function dataTab(){
 /* data kyun nahi dikh raha - exact wajah dikhata hai */
 function dataWhyEmpty(){
   var total=db.sites.length, techHidden=0, filtHidden=0;
-  db.sites.forEach(function(x){ if(!techVisOf(x.tech||'Unknown')) techHidden++; else if(!matchFilter(x)) filtHidden++; });
+  db.sites.forEach(function(x){ if(!matchFilter(x)) filtHidden++; });
   var m='<div class="msg e" style="margin-top:10px"><b>Data kyun nahi dikh raha:</b><br>Database me total sites: <b>'+total+'</b>';
   if(!total){ m+='<br>Database me koi site hai hi nahi (0). <b>CSV Upload</b> tab se data dobara upload karo - fillers ka submit kiya hua data wahi dikhega jab sites database me hongi.</div>'; return m; }
-  m+=' | Technician View se hidden: <b>'+techHidden+'</b> | Filters se hidden: <b>'+filtHidden+'</b></div>';
-  m+='<div class="row" style="margin-top:8px">'+(techHidden?'<button class="g" onclick="setAllTechVis(1)">Sab Technician show karo</button>':'')+(filtHidden?'<button onclick="filters={};refreshData()">Filters clear</button>':'')+'</div>';
+  m+=' | Filters se hidden: <b>'+filtHidden+'</b></div>';
+  m+='<div class="row" style="margin-top:8px">'+(filtHidden?'<button onclick="filters={};refreshData()">Filters clear</button>':'')+'</div>';
   return m;
 }
 function refreshData(){
@@ -1273,7 +1286,7 @@ function exportCsv(){
   dlFile('diesel_data_'+new Date().toISOString().slice(0,10)+'.csv',BOM+lines.join(CR+LF),'text/csv;charset=utf-8');
 }
 function jpegRowsFor(card){
-  var list=db.sites.filter(function(s){ if(card) return myCards().indexOf(s.card)>-1&&(!(session&&session.tech)||nkey(s.tech)===session.tech); return matchFilter(s) && techVisOf(s.tech||'Unknown'); });
+  var list=db.sites.filter(function(s){ if(card) return myCards().indexOf(s.card)>-1&&(!(session&&session.tech)||nkey(s.tech)===session.tech); return matchFilter(s); });
   return list;
 }
 function exportJpeg(card){
