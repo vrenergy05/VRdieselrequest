@@ -926,7 +926,7 @@ function dlists(sites,keys){
   }).join('');
 }
 function reqSel(fn){
-  return '<select onchange="filters.req=this.value;'+fn+'"><option value="">All</option><option value="ok"'+(filters.req==='ok'?' selected':'')+'>OK</option><option value="Not OK"'+(filters.req==='Not OK'?' selected':'')+'>NOT OK</option></select>';
+  return '<select class="reqsel" onchange="filters.req=this.value;'+fn+'"><option value="">All</option><option value="ok"'+(filters.req==='ok'?' selected':'')+'>OK</option><option value="Not OK"'+(filters.req==='Not OK'?' selected':'')+'>NOT OK</option></select>';
 }
 function clearFilters(){ filters={}; fq=''; vq=''; render(); }
 function fpanel(items,fn){
@@ -954,7 +954,7 @@ function filterFiller(v){
       if(key==='req'){ if(cv!==fv){ ok=false; break; } } else if(cv.toLowerCase().indexOf(fv.toLowerCase())<0){ ok=false; break; } } }
     r[k].hidden=!ok;
   }
-  var ss=document.querySelectorAll('.mfbar select,.vfr select'); for(var j=0;j<ss.length;j++){ if(ss[j].value!==(filters.req||'')) ss[j].value=filters.req||''; }
+  var ss=document.querySelectorAll('select.reqsel,.mfbar select,.vfr select'); for(var j=0;j<ss.length;j++){ if(ss[j].value!==(filters.req||'')) ss[j].value=filters.req||''; }
 }
 
 /* ===== custom column helpers ===== */
@@ -1090,7 +1090,7 @@ function fillerView(card){
   var head='';
   cols.forEach(function(c){
     var k=c[0];
-    if(k==='req'){ head+='<th class="h-req"><select class="hsel" title="'+esc(c[1])+'" onchange="filters.req=this.value;filterFiller()"><option value="">REQ</option><option value="ok"'+(filters.req==='ok'?' selected':'')+'>OK</option><option value="Not OK"'+(filters.req==='Not OK'?' selected':'')+'>NOT OK</option></select></th>'; }
+    if(k==='req'){ head+='<th class="h-req"><select class="hsel reqsel" title="'+esc(c[1])+'" onchange="filters.req=this.value;filterFiller()"><option value="">REQ</option><option value="ok"'+(filters.req==='ok'?' selected':'')+'>OK</option><option value="Not OK"'+(filters.req==='Not OK'?' selected':'')+'>NOT OK</option></select></th>'; }
     else head+='<th class="h-'+k+'">'+c[1]+'</th>';
   });
   dcols.forEach(function(d){ head+='<th class="date">'+esc(d.label)+'</th>'; });
