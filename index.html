@@ -840,7 +840,7 @@ function varianceOf(s){ var fs=numNA0(s.stock), sn=numNA0(s.cur); return Math.ma
 function shouldBlinkVariance(s){ var fs=parseFloat(s.stock), sn=parseFloat(s.cur); return isRealStock(s.stock)&&fs>0&&isRealStock(s.cur)&&sn>fs; }
 function cellFor(key,s){
   if(key==='variance') return esc(varianceOf(s));
-  if(key==='req') return s.req==='ok'?'<span class="badge ok">ok</span>':'<span class="badge no">NOK</span>';
+  if(key==='req') return normReq(s.req)==='ok'?'<span class="badge ok">ok</span>':'<span class="badge no">NOK</span>';
   if(key==='site') return '<span class="sn" title="'+esc(s.site)+'">'+esc(s.site)+'</span>';
   return esc(s[key]);
 }
@@ -944,6 +944,7 @@ function fpanel(items,fn){
   return h;
 }
 var fq='';
+function normReq(v){ var s=String(v==null?'':v).trim().toLowerCase(); if(!s) return ''; if(s.indexOf('not')>-1||s==='nok'||s==='no') return 'Not OK'; return 'ok'; }
 function filterFiller(v){
   if(v!==undefined) fq=v;
   var q=fq.trim().toLowerCase();
@@ -951,7 +952,7 @@ function filterFiller(v){
   for(var k=0;k<r.length;k++){
     var ok=!q||(r[k].getAttribute('data-q')||'').indexOf(q)>-1;
     if(ok){ for(var key in filters){ var fv=filters[key]; if(!fv) continue; var cv=r[k].getAttribute('data-f-'+key)||'';
-      if(key==='req'){ if(cv!==fv){ ok=false; break; } } else if(cv.toLowerCase().indexOf(fv.toLowerCase())<0){ ok=false; break; } } }
+      if(key==='req'){ if(normReq(cv)!==normReq(fv)){ ok=false; break; } } else if(cv.toLowerCase().indexOf(fv.toLowerCase())<0){ ok=false; break; } } }
     r[k].hidden=!ok;
   }
   var ss=document.querySelectorAll('select.reqsel,.mfbar select,.vfr select'); for(var j=0;j<ss.length;j++){ if(ss[j].value!==(filters.req||'')) ss[j].value=filters.req||''; }
@@ -1126,7 +1127,7 @@ function fillerView(card){
     if(showRemark) cells+='<td class="k-remark" data-label="Remark">'+(fz?esc(s.remark):'<input maxlength="20" value="'+esc(s.remark)+'" oninput="setRemark('+i+',this.value)">')+'</td>';
     var dq=(BASECOLS.map(function(c){ return String(s[c[0]]==null?'':s[c[0]]); }).join(' ')+' '+cardDisp(s.card)).toLowerCase();
     var show=matchFilter(s)&&(!fq.trim()||dq.indexOf(fq.trim().toLowerCase())>-1);
-    var fa=''; BASECOLS.forEach(function(c){ fa+=' data-f-'+c[0]+'="'+esc(c[0]==='card'?cardDisp(s.card):String(s[c[0]]==null?'':s[c[0]]))+'"'; });
+    var fa=''; BASECOLS.forEach(function(c){ fa+=' data-f-'+c[0]+'="'+esc(c[0]==='card'?cardDisp(s.card):c[0]==='req'?normReq(s.req):String(s[c[0]]==null?'':s[c[0]]))+'"'; });
     return '<tr data-q="'+esc(dq)+'"'+fa+(show?'':' hidden')+'>'+cells+'</tr>';
   }).join('');
 
@@ -1314,7 +1315,7 @@ function isSub(s){ return isFillerSub(s)||isTechSub(s); }
 function matchFilter(s){
   for(var k in filters){
     var v=filters[k]; if(!v) continue;
-    if(k==='req'){ if(s.req!==v) return false; }
+    if(k==='req'){ if(normReq(s.req)!==normReq(v)) return false; }
     else if(k==='submitted'){ if((isSub(s)?'1':'0')!==v) return false; }
     else if(k==='card'&&session&&session.role==='filler'){ if(cardDisp(s.card).toLowerCase().indexOf(v.toLowerCase())<0) return false; }
     else if(k==='variance'){ if(String(varianceOf(s)).toLowerCase().indexOf(v.toLowerCase())<0) return false; }
