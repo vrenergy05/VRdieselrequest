@@ -739,13 +739,12 @@ function restoreMasterCols(d){
 }
 function applyColOrder(d){ restoreMasterCols(d); if(!d||!d.masterColOrder||!d.masterColOrder.length||!MASTER_COLS) return; var ord={}; d.masterColOrder.forEach(function(k,i){ ord[k]=i; }); MASTER_COLS.sort(function(a,b){ return ((ord[a.key]==null?9999:ord[a.key])-(ord[b.key]==null?9999:ord[b.key])); }); }
 function normReq(v){ var s=String(v==null?'':v).trim().toLowerCase(); if(!s) return ''; if(s.indexOf('not')>-1||s==='nok'||s==='no') return 'Not OK'; return 'ok'; }
+function inStockSet(s){ if(db.stockIds&&db.stockIds.length){ return db.stockIds.indexOf(String(s.indus==null?'':s.indus).trim().toLowerCase())>-1; } return isRealStock(s.stock)||isRealStock(s.cur); }
 function norm(d){
   d.sites=(d.sites||[]).filter(function(x){return x;});
-  // Duplicate INDUS ID: same ID dobara upload hone par purani row rakhi jaati thi, count badhta tha. Ab last wali hi rahegi.
   var _seen={}, _dedup=[];
   d.sites.forEach(function(x){ var k=String(x.indus==null?'':x.indus).trim().toLowerCase(); if(k&&_seen[k]!==undefined){ _dedup[_seen[k]]=x; } else { _seen[k]=_dedup.length; _dedup.push(x); } });
   d.sites=_dedup;
-  // Purana / synced data: req 'OK/Ok/NOT OK/Not Ok' kuch bhi ho -> 'ok' / 'Not OK' me normalize
   d.sites.forEach(function(x){ if(x.req!==undefined&&x.req!==null&&String(x.req).trim()!=='') x.req=normReq(x.req); });
   d.cols=(d.cols||[]).filter(function(c){ return String(c.label||'').toLowerCase().trim()!=='new column'; });
   d.sites.forEach(function(x){ x.vals=x.vals||{}; if(x.remark==null) x.remark=''; });
@@ -962,7 +961,6 @@ function filterFiller(v){
     r[k].hidden=!ok;
   }
   var ss=document.querySelectorAll('select.reqsel,.mfbar select,.vfr select'); for(var j=0;j<ss.length;j++){ if(ss[j].value!==(filters.req||'')) ss[j].value=filters.req||''; }
-  var fc=document.getElementById('fcount'); if(fc){ var vis=0; for(var k2=0;k2<r.length;k2++){ if(!r[k2].hidden) vis++; } fc.textContent='Showing: '+vis+' / '+r.length; }
 }
 
 /* ===== custom column helpers ===== */
@@ -1098,7 +1096,7 @@ function fillerView(card){
   var head='';
   cols.forEach(function(c){
     var k=c[0];
-    if(k==='req'){ head+='<th class="h-req"><select class="hsel reqsel" title="'+esc(c[1])+'" onchange="filters.req=this.value;filterFiller()"><option value="">REQ</option><option value="ok"'+(filters.req==='ok'?' selected':'')+'>OK</option><option value="Not OK"'+(filters.req==='Not OK'?' selected':'')+'>NOT OK</option></select></th>'; }
+    if(k==='req'){ head+='<th class="h-req"><select class="hsel reqsel" title="'+esc(c[1])+'" onchange="filters.req=this.value;render()"><option value="">REQ</option><option value="ok"'+(filters.req==='ok'?' selected':'')+'>OK</option><option value="Not OK"'+(filters.req==='Not OK'?' selected':'')+'>NOT OK</option></select></th>'; }
     else head+='<th class="h-'+k+'">'+c[1]+'</th>';
   });
   dcols.forEach(function(d){ head+='<th class="date">'+esc(d.label)+'</th>'; });
@@ -1147,8 +1145,7 @@ function fillerView(card){
   if(frozen) h+='<div class="msg o">Your data is submitted. Locked for today. 🔒</div>';
   h+='<div class="row pillrow" style="margin-bottom:6px;gap:6px">'+(db.stockDate?'<span class="pill" style="background:#fffbe6;border:1px solid #f5d76e">📅 Stock Date: '+esc(fmtStockDate(db.stockDate))+'</span>':'')+'<span class="pill">Technician-wise Total: '+_ts.total+' L</span><span class="pill">Filled: '+_ts.filled+' entries</span></div>';
   h+=dlists(rows.map(function(o){return o.s;}),cols.map(function(c){return c[0];}));
-  var _okC=0,_nokC=0; rows.forEach(function(o){ if(normReq(o.s.req)==='ok') _okC++; else if(normReq(o.s.req)==='Not OK') _nokC++; });
-  h+='<div class="mfbar"><input type="search" placeholder="Search: ID / Site / Tech" value="'+esc(fq)+'" oninput="filterFiller(this.value)">'+reqSel('filterFiller()')+'<span id="fcount" class="small" style="font-weight:700">Showing: '+rows.filter(function(o){return matchFilter(o.s);}).length+' / '+rows.length+'</span><span class="small">OK: '+_okC+' | NOT OK: '+_nokC+' | Total: '+rows.length+'</span></div>';
+  h+='<div class="mfbar"><input type="search" placeholder="Search: ID / Site / Tech" value="'+esc(fq)+'" oninput="filterFiller(this.value)">'+reqSel('filterFiller()')+'</div>';
   h+='<div class="tw ft fit"><table>'+cgF(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(xcols.map(function(){return 'x';})).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
   h+='<div class="mtabs"><button class="'+(fillerTab==='diesel'?'on':'')+'" onclick="fillerTab=\'diesel\';render()">⛽ Diesel Data</button><button class="'+(fillerTab==='master'?'on':'')+'" onclick="fillerTab=\'master\';render()">📋 Master (Tech-wise)</button></div>';
   if(!frozen) h+='<div class="sticky-submit"><button class="g" onclick="openSubmitModal()">Submit &amp; Lock for the Day →</button></div>';
@@ -1333,7 +1330,8 @@ function matchFilter(s){
 }
 function fInput(col){ return '<input '+(col==='remark'?'':'list="dl_'+col+'" ')+'value="'+esc(filters[col]||'')+'" oninput="filters['+qq(col)+']=this.value;refreshData()">'; }
 function dataTab(){
-  var rows=db.sites.map(function(s,i){ return {s:s,i:i}; }).filter(function(o){ return matchFilter(o.s); });
+  var rows=db.sites.map(function(s,i){ return {s:s,i:i}; }).filter(function(o){ return inStockSet(o.s)&&matchFilter(o.s); });
+  var _st=db.sites.filter(inStockSet).length, _ok=0,_nok=0; db.sites.filter(inStockSet).forEach(function(s){ if(normReq(s.req)==='ok') _ok++; else if(normReq(s.req)==='Not OK') _nok++; });
   var head='<tr>';
   BASECOLS.forEach(function(c){
     if(c[0]==='req'){
@@ -1358,8 +1356,7 @@ function dataTab(){
     return '<tr>'+c+'</tr>';
   }).join('');
 
-  var _aOk=0,_aNok=0; db.sites.forEach(function(s){ if(normReq(s.req)==='ok') _aOk++; else if(normReq(s.req)==='Not OK') _aNok++; });
-  return '<div class="small" style="margin-bottom:6px">DB me total sites: <b>'+db.sites.length+'</b> | OK: <b>'+_aOk+'</b> | NOT OK: <b>'+_aNok+'</b> — Stock Upload sirf sites ko <b>update / add</b> karta hai, upload me na hone wali purani sites delete <b>nahi</b> hoti, isliye total upload rows (1809) se zyada dikh sakta hai.</div><div class="row" style="margin-bottom:8px"><button class="g" onclick="exportCsv()">Export CSV ('+rows.length+')</button><button class="g" onclick="exportJpeg()">Download JPEG</button><button class="g" onclick="exportMasterXls()">Excel (yellow changes)</button>'+
+  return '<div class="small" style="margin-bottom:6px">Yahan <b>sirf Stock Upload wali sites</b> dikh rahi hain — Stock wali: <b>'+_st+'</b> | OK: <b>'+_ok+'</b> | NOT OK: <b>'+_nok+'</b> | DB me total (Master samet): <b>'+db.sites.length+'</b></div><div class="row" style="margin-bottom:8px"><button class="g" onclick="exportCsv()">Export CSV ('+rows.length+')</button><button class="g" onclick="exportJpeg()">Download JPEG</button><button class="g" onclick="exportMasterXls()">Excel (yellow changes)</button>'+
     '<button onclick="filters={};refreshData()">Filters clear</button>'+
     '<span class="small">Column headers me filter - site id, tech, ok/not ok, status sab par.</span></div>'+
     dlists(db.sites,BASECOLS.map(function(c){return c[0];}))+
@@ -1384,14 +1381,14 @@ function refreshData(){
 function exportCsv(){
   var cols=['ID','Site Name','FS Stock','Card No','SNMP Stock','Diesel Req.','SNMP DG RH','Avg SNMP RH','Tech','Cluster'].concat(db.dates.map(function(d){return d.label;})).concat(db.cols.map(function(c){return c.label;})).concat(['Remark','Submitted']);
   var lines=[cols.map(csvQ).join(',')];
-  db.sites.filter(matchFilter).forEach(function(s){
+  db.sites.filter(function(s){ return inStockSet(s)&&matchFilter(s); }).forEach(function(s){
     var row=[s.indus,s.site,s.stock,s.card,s.cur,s.req,s.hrs,s.avg,s.tech,s.cluster||''].concat(db.dates.map(function(d){return s.vals[d.label]||'';})).concat(db.cols.map(function(c){return (s.x&&s.x[c.key])||'';})).concat([s.remark,isSub(s)?'Yes':'No']);
     lines.push(row.map(csvQ).join(','));
   });
   dlFile('diesel_data_'+new Date().toISOString().slice(0,10)+'.csv',BOM+lines.join(CR+LF),'text/csv;charset=utf-8');
 }
 function jpegRowsFor(card){
-  var list=db.sites.filter(function(s){ if(card) return myCards().indexOf(s.card)>-1&&(!(session&&session.tech)||nkey(s.tech)===session.tech); return matchFilter(s); });
+  var list=db.sites.filter(function(s){ if(card) return myCards().indexOf(s.card)>-1&&(!(session&&session.tech)||nkey(s.tech)===session.tech); return inStockSet(s)&&matchFilter(s); });
   return list;
 }
 function exportJpeg(card){
@@ -1444,7 +1441,20 @@ function uploadTab(){
   return '<div class="msg i">CSV columns: ID, Site Name, FS Stock, Card No, SNMP Stock, Diesel Req., SNMP DG RH, Avg SNMP RH, Tech</div>'+
     '<div class="msg i">📅 <b>Stock Date:</b> Jis din ka CSV hai, wahi date chuno. Ye date sabko upar dikhegi.</div><div class="row"><label style="margin:0">Stock Date <input type="date" id="stockDateInput" value="'+(db.stockDate||'')+'"></label></div>'+'<div class="row"><input type="file" id="f" accept=".csv" class="grow">'+
     '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="rep" style="width:auto"> Purana stock data hatao (Master safe rahega)</label>'+
-    '<button class="p" onclick="importCsv()">Upload</button></div><div id="upmsg"></div>'+'<div class="msg i">⚠️ Ye tab <b>SIRF stock upload</b> ke liye hai. Stock upload sirf stock fields (FS Stock, SNMP Stock, Diesel Req., SNMP DG RH, Avg SNMP RH) update karega — <b>Master data ko chhuega bhi nahi</b>. Master upload ke liye <b>Master (Standard)</b> tab me jao.</div>';
+    '<button class="p" onclick="importCsv()">Upload</button></div><div id="upmsg"></div><div class="msg i" style="margin-top:10px"><b>One-time Cleanup (sirf ek baar):</b> Jo sites Stock Upload me nahi thi aur jinme na stock hai, na filler ki entry, na Master entry — wo DB se <b>hamesha ke liye delete</b> ho jayengi. <button class="d" style="margin-top:6px" onclick="cleanupOldSites()">One-time Cleanup — Bina-stock wali purani sites delete karo</button><div id="cleanmsg"></div></div>'+'<div class="msg i">⚠️ Ye tab <b>SIRF stock upload</b> ke liye hai. Stock upload sirf stock fields (FS Stock, SNMP Stock, Diesel Req., SNMP DG RH, Avg SNMP RH) update karega — <b>Master data ko chhuega bhi nahi</b>. Master upload ke liye <b>Master (Standard)</b> tab me jao.</div>';
+}
+function cleanupOldSites(){
+  var before=db.sites.length, kept=[], del=0;
+  db.sites.forEach(function(s){
+    var hasVal=false; Object.keys(s.vals||{}).forEach(function(k){ var v=parseFloat(s.vals[k]); if(!isNaN(v)&&v>0) hasVal=true; });
+    var hasX=false; Object.keys(s.x||{}).forEach(function(k){ if(String(s.x[k]).trim()!=='') hasX=true; });
+    var hasMaster=false; Object.keys(s.master||{}).forEach(function(k){ if(['indus','site','tech','cluster','card'].indexOf(k)<0&&String(s.master[k]).trim()!=='') hasMaster=true; });
+    if(isRealStock(s.stock)||isRealStock(s.cur)||hasVal||hasX||hasMaster||String(s.remark||'').trim()!=='') kept.push(s); else del++;
+  });
+  if(!del){ var m=document.getElementById('cleanmsg'); if(m) m.innerHTML='<div class="msg o">Delete karne ko koi purani bina-stock site nahi mili. Total: '+before+'</div>'; return; }
+  if(!confirm('One-time Cleanup: '+del+' purani bina-stock sites DELETE hongi. Total '+before+' -> '+kept.length+'. Pakka?')) return;
+  db.sites=kept; if(db.stockIds) db.stockIds=db.stockIds.filter(function(id){ return kept.some(function(s){ return String(s.indus).trim().toLowerCase()===id; }); });
+  ensureTechUsers(); save(); render();
 }
 function parseCsv(t){
   var rows=[], cur=[], cell='', q=false;
@@ -1484,7 +1494,9 @@ function importCsv(){
       cluster:ix(['cluster'])
     };
     if(m.indus<0||m.card<0||m.tech<0){ out.innerHTML='<div class="msg e">CSV me ID / Card No / Tech columns chahiye</div>'; return; }
-    if(document.getElementById('rep').checked){ /* SEPARATE: sirf STOCK fields saaf karo — sites / Master / filler accounts DELETE NAHI honge */ db.sites.forEach(function(s){ s.stock=''; s.cur=''; s.req='ok'; s.hrs=''; s.avg=''; }); }
+    var _rep=document.getElementById('rep').checked;
+    if(_rep){ db.sites.forEach(function(s){ s.stock=''; s.cur=''; s.req='ok'; s.hrs=''; s.avg=''; }); }
+    var _upIds=[];
     var n=0;
     var upd=0;
     rows.forEach(function(r){
@@ -1503,10 +1515,12 @@ function importCsv(){
         db.sites.push({indus:id,site:siteVal,stock:stockVal,card:card,cur:curVal,req:reqVal,hrs:hrsVal,avg:avgVal,tech:tech,cluster:clVal,vals:{},x:{},xo:{},remark:'',master:{},mo:{}});
       }
       if(!db.users[card]) db.users[card]={password:last4(card),mustChange:true,submitted:false};
+      if(id) _upIds.push(id.toLowerCase());
       n++;
     });
+    if(_rep) db.stockIds=_upIds; else { db.stockIds=db.stockIds||[]; _upIds.forEach(function(x){ if(db.stockIds.indexOf(x)<0) db.stockIds.push(x); }); }
     var sd=document.getElementById('stockDateInput'); if(sd&&sd.value){ db.stockDate=sd.value; } else if(!db.stockDate){ db.stockDate=new Date().toISOString().slice(0,10); }
-    ensureTechUsers(); save(); out.innerHTML='<div class="msg o">'+n+' rows upload hui ('+upd+' update, '+(n-upd)+' nayi). Ab DB me total sites: <b>'+db.sites.length+'</b>. Stock Date: '+fmtStockDate(db.stockDate)+'. Master data ko chhua nahi gaya.</div>';
+    ensureTechUsers(); save(); out.innerHTML='<div class="msg o">'+n+' rows upload hui ('+upd+' update, '+(n-upd)+' nayi). Ab Stock wali sites: <b>'+(db.stockIds||[]).length+'</b> | DB total: <b>'+db.sites.length+'</b>. Stock Date: '+fmtStockDate(db.stockDate)+'. Master data ko chhua nahi gaya.</div>';
   };
   rd.readAsText(f,'UTF-8');
 }
