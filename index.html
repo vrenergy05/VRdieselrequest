@@ -607,7 +607,7 @@ table.cr-tbl{table-layout:fixed!important;width:100%!important;min-width:780px;b
 #app .tw.fit tbody tr[hidden]{display:none!important}
 </style>
 </head>
-<body><div class="vrone-splash" id="splash"><div class="vrone-name">VR <span>ONE</span></div><div class="gold-line"></div><div class="vrone-sub">Energy Department</div></div><script>try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});});} if(window.caches){caches.keys().then(function(ks){caches.delete(k);});});}}catch(e){} setTimeout(function(){var s=document.getElementById('splash');if(s)s.classList.add('hide');},1800);</script>
+<body><div class="vrone-splash" id="splash"><div class="vrone-name">VR <span>ONE</span></div><div class="gold-line"></div><div class="vrone-sub">Energy Department</div></div><script>try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister();}catch(e){}});});} if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}}catch(e){} setTimeout(function(){var s=document.getElementById('splash');if(s)s.classList.add('hide');},1800);</script>
 <header><b>VR Power Equipment Pvt. Ltd &nbsp;|&nbsp; Diesel</b><span style="flex:1"></span><button id="inst" style="display:none;min-height:34px;padding:4px 12px" class="p">Install App</button><span id="hdr"></span></header>
 <div id="err"></div>
 <div class="wrap" id="app"></div>
@@ -673,8 +673,8 @@ function openSubmitModal(){
 }
 function closeSubmitModal(){ var e=document.getElementById('submitModal'); if(e) e.remove(); }
 function confirmSubmit(){ closeSubmitModal(); /* SEPARATE: tech session -> sirf techSub, filler session -> sirf users[card].submitted */
-  if(session&&session.tech){ if(!db.techSub) db.techSub={}; db.techSub[session.tech]=1; store.set(KEY,JSON.stringify(db)); remotePut('techSub/'+encodeURIComponent(session.tech),1); render(); return; }
-  myCards().forEach(function(c){ db.users[c].submitted=true; remotePut('users/'+encodeURIComponent(c)+'/submitted',true); }); store.set(KEY,JSON.stringify(db)); render(); }
+  if(session&&session.tech){ if(!db.techSub) db.techSub={}; db.techSub[session.tech]=1; store.set(KEY,JSON.stringify(db)); remotePut('techSub/'+encodeURIComponent(session.tech),1); touchMeta(); render(); return; }
+  myCards().forEach(function(c){ db.users[c].submitted=true; remotePut('users/'+encodeURIComponent(c)+'/submitted',true); }); store.set(KEY,JSON.stringify(db)); touchMeta(); render(); }
 function seed(){
   var raw=[
     ['IN-1016864','Prakash Nagar',27,'OTCINDUSRAJ15',55,'ok',8.5,0.24,'Kanahya lal Gupta'],
@@ -703,14 +703,14 @@ function load(){
   if(!d.cols) d.cols=[]; if(d.vis.cluster===undefined) d.vis.cluster=1;
   d.sites.forEach(function(x){ x.x=x.x||{}; x.xo=x.xo||{}; });
   (d.dates||[]).forEach(function(x){ if(x.vis===undefined) x.vis=true; });
-  d.sites.forEach(function(s){ if(!d.users[s.card]) d.users[s.card]={password:last4(s.card),mustChange:true,submitted:false}; });
+  d.sites.forEach(function(s){ if(s.card&&!d.users[s.card]) d.users[s.card]={password:last4(s.card),mustChange:true,submitted:false}; });
   ensureTechUsers(d);
   if(!d.notifs) d.notifs=[];
   if(!d.teamUsers) d.teamUsers=[];
   mergeLoginLog(d);
   applyColOrder(d);
   d.cols=(d.cols||[]).filter(function(c){ return String(c.label||'').toLowerCase().trim()!=='new column'; });
-  (d.sites||[]).forEach(function(s){ s.master=s.master||{}; s.mo=s.mo||{}; if(!s.master.indus) s.master.indus=s.indus; if(!s.master.site) s.master.site=s.site; if(!s.master.tech) s.master.tech=s.tech; if(!s.master.cluster) s.master.cluster=s.cluster||''; if(!s.master.card) s.master.card=s.card; }); masterRights.call?null:null; if(!d.masterRights) d.masterRights={};
+  (d.sites||[]).forEach(function(s){ s.master=s.master||{}; s.mo=s.mo||{}; }); /* MASTER SEPARATE: stock/filler fields se master me auto-copy nahi */  if(!d.masterRights) d.masterRights={};
   store.set(KEY,JSON.stringify(d));
   return d;
 }
@@ -725,6 +725,7 @@ function remotePut(path,v){
   var done=function(){ pending=Math.max(0,pending-1); };
   fetch(DB_URL.replace(/\/$/,'')+'/db'+(path?'/'+path:'')+'.json',{method:'PUT',body:JSON.stringify(v)}).then(done).catch(done);
 }
+function touchMeta(){ var ts=Date.now(); lastMetaTs=ts; remotePut('meta',{ts:ts}); }
 function prettyKey(k){ return String(k).replace(/_+/g,' ').replace(/\b[a-z]/g,function(m){ return m.toUpperCase(); }); }
 /* custom Master columns ko database se wapas banao (pehle sirf memory me the, reload/sync par gayab ho jate the) */
 function restoreMasterCols(d){
@@ -749,12 +750,12 @@ function norm(d){
   d.sites.forEach(function(x){ var k=String(x.indus==null?'':x.indus).trim().toLowerCase(); if(k&&_seen[k]!==undefined){ _dedup[_seen[k]]=x; } else { _seen[k]=_dedup.length; _dedup.push(x); } });
   d.sites=_dedup;
   d.sites.forEach(function(x){ if(x.req!==undefined&&x.req!==null&&String(x.req).trim()!=='') x.req=normReq(x.req); });
-  // ONE-TIME MIGRATION: pehle Master values base fields me bhi padi thi — unko sirf s.master me copy karo, uske baad dono alag rahenge
-  d.sites.forEach(function(x){ x.master=x.master||{}; var _mig={indus:x.indus,site:x.site,tech:x.tech,cluster:x.cluster||'',card:x.card,dg:x.dgStatus||''}; Object.keys(_mig).forEach(function(k){ if(String(x.master[k]==null?'':x.master[k]).trim()===''&&String(_mig[k]==null?'':_mig[k]).trim()!=='') x.master[k]=_mig[k]; }); });
+  d.sites.forEach(function(x){ x.master=x.master||{}; }); /* MASTER SEPARATE: stock fields se master auto-copy hata diya */
   d.cols=(d.cols||[]).filter(function(c){ return String(c.label||'').toLowerCase().trim()!=='new column'; });
   d.sites.forEach(function(x){ x.vals=x.vals||{}; if(x.remark==null) x.remark=''; });
   d.users=d.users||{};
   if(!d.viewer||!d.viewer.password) d.viewer={username:'JITENDRA',password:'Jitendra@123'};
+  d.sites.forEach(function(s){ if(s.card&&!d.users[s.card]) d.users[s.card]={password:last4(s.card),mustChange:true,submitted:false}; }); /* FILLER LOGIN FIX */
   if(!d.stockDate) d.stockDate='2026-11-13'; d.dates=d.dates||[];
   d.dates.forEach(function(x){ if(x.vis===undefined) x.vis=true; });
   if(!d.vis) d.vis=JSON.parse(JSON.stringify(ALLVIS));
@@ -890,6 +891,7 @@ function loginDayCount(dateObj){ var dk=dayKey(dateObj.getTime()); var set={}; (
 function loginReportTab(){ var d=loginReportData(); var total=d.techs.length, logged=Object.keys(d.loggedToday).length; var todayLbl=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}); var hist=''; for(var i=6;i>=0;i--){ var dt=new Date(); dt.setDate(dt.getDate()-i); var c=loginDayCount(dt); var pct=total>0?Math.round(c/total*100):0; hist+='<tr><td>'+dt.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short'})+'</td><td><b>'+c+' / '+total+'</b></td><td><div style="background:#e2e8f0;border-radius:6px;height:12px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+(pct>=80?'#16a34a':pct>=50?'#eab308':'#dc2626')+'"></div></div></td><td>'+pct+'%</td></tr>'; } var loggedRows=d.techs.filter(function(k){ return d.loggedToday[k]; }).map(function(k){ return '<tr><td>'+esc((db.techUsers[k]||{}).name||k)+'</td><td>'+fmtDate(d.loggedToday[k])+'</td><td><span class="badge ok">Logged In</span></td></tr>'; }).join(''); var notRows=d.notLogged.map(function(k){ var last=d.lastByTech[k]; return '<tr><td>'+esc((db.techUsers[k]||{}).name||k)+'</td><td>'+(last?fmtDate(last):'<span class="small">Kabhi login nahi hua</span>')+'</td><td><span class="badge no">Not Logged In</span></td></tr>'; }).join(''); var allRows=d.techs.map(function(k){ var last=d.lastByTech[k]; var isL=!!d.loggedToday[k]; return '<tr><td>'+esc((db.techUsers[k]||{}).name||k)+'</td><td>'+(last?fmtDate(last):'<span class="small">Kabhi login nahi hua</span>')+'</td><td>'+(isL?'<span class="badge ok">Aaj Login</span>':'<span class="badge no">Aaj Nahi</span>')+'</td></tr>'; }).join(''); return '<h2 style="font-size:15px">📊 Daily Technician Login Report</h2><div class="msg i">Login ka record <b>isi updated file se</b> shuru hoga — isse pehle ke login isme nahi dikhenge. Har technician ke login karte hi yahan count badh jayega.</div><div class="row" style="margin-bottom:12px;flex-wrap:wrap"><div class="card" style="min-width:150px"><div style="font-size:26px;font-weight:800">'+logged+' / '+total+'</div><div class="small">Aaj login karne wale technicians</div></div><div class="card" style="min-width:150px"><div style="font-size:26px;font-weight:800;color:#dc2626">'+d.notLogged.length+'</div><div class="small">Aaj abhi tak login nahi kiya</div></div><div style="flex:1"></div><button class="p" style="align-self:center" onclick="sendLoginAlert()" '+(d.notLogged.length?'':'disabled')+'>⚠️ Jo login nahi kiye - unko Alert bhejo</button></div><div class="small" style="margin-bottom:4px">Aaj: <b>'+todayLbl+'</b></div><h2 style="font-size:15px;margin:14px 0 8px">Pichhle 7 Din - Daily Login Count</h2><div class="tw"><table><thead class="nofilter"><tr><th>Date</th><th>Logged In</th><th style="min-width:120px">Progress</th><th>%</th></tr></thead><tbody>'+hist+'</tbody></table></div><h2 style="font-size:15px;margin:16px 0 8px">✅ Aaj Login Karne Wale ('+logged+')</h2><div class="tw"><table><thead class="nofilter"><tr><th>Technician</th><th>Login Time</th><th>Status</th></tr></thead><tbody>'+(loggedRows||'<tr><td colspan="3">Aaj abhi kisi ne login nahi kiya</td></tr>')+'</tbody></table></div><h2 style="font-size:15px;margin:16px 0 8px">❌ Aaj Login Nahi Karne Wale ('+d.notLogged.length+')</h2><div class="tw"><table><thead class="nofilter"><tr><th>Technician</th><th>Last Login</th><th>Status</th></tr></thead><tbody>'+(notRows||'<tr><td colspan="3">Sabhi technicians aaj login kar chuke hain 👍</td></tr>')+'</tbody></table></div><h2 style="font-size:15px;margin:16px 0 8px">Sabhi Technicians - Last Login</h2><div class="tw"><table><thead class="nofilter"><tr><th>Technician</th><th>Last Login</th><th>Aaj</th></tr></thead><tbody>'+(allRows||'<tr><td colspan="3">Koi technician nahi</td></tr>')+'</tbody></table></div>'; }
 function sendLoginAlert(){ var d=loginReportData(); if(!d.notLogged.length){ alert('Aaj sabhi technicians login kar chuke hain'); return; } var names=d.notLogged.map(function(k){ return (db.techUsers[k]||{}).name||k; }); var todayLbl=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); db.notifs=db.notifs||[]; db.notifs.unshift({id:'N'+Date.now(), text:'Login Alert - Aaj ('+todayLbl+') abhi tak in technicians ne login nahi kiya hai: '+names.join(', ')+'. Kripya jaldi login karke apni reading update karein.', from:'Admin', to:'tech', at:Date.now(), replies:[], readBy:{admin:1}}); save(); alert('Alert bhej diya - sabhi technicians ke notification me aa gaya.'); render(); }
 
+function pwOk(a,b){ a=String(a==null?'':a); b=String(b==null?'':b); return a===b||a===b.trim(); }
 function doLogin(){
   var u=document.getElementById('u').value.trim(), p=document.getElementById('p').value;
   var rem=document.getElementById('remember'); if(rem&&rem.checked){ try{ store.set('VR_REMEMBER',JSON.stringify({u:u,p:p})); }catch(e){} } else if(rem){ try{ store.del('VR_REMEMBER'); }catch(e){} }
@@ -910,13 +912,13 @@ function doLogin(){
   for(var tk in db.techUsers){ var tu=db.techUsers[tk];
     var nameNorm=String(tu.name||tk||'').toLowerCase().replace(/\s+/g,'');
     if(String(tu.username).toLowerCase()===u.toLowerCase()||nameNorm===uNorm){
-      if(tu.password!==p) return render('Incorrect password');
+      if(!pwOk(tu.password,p)) return render('Incorrect password');
       session={role:'tech',card:(techCards(tk)[0]||''),tech:tk}; recordLogin('tech',tk,(db.techUsers[tk]||{}).name||tk); store.set(SKEY,JSON.stringify(session)); render(); return;
     } }
   var card=null;
-  for(var c in db.users){ if(c.toUpperCase()===u.toUpperCase()){ card=c; break; } }
+  var uc=u.replace(/\s+/g,'').toUpperCase(); for(var c in db.users){ if(c&&String(c).replace(/\s+/g,'').toUpperCase()===uc){ card=c; break; } }
   if(!card) return render('Username / Card number nahi mila. Technician apna Username YA poora Naam daale (dono chalega) - apna Username Admin se poochho, Technician Logins me likha hai. Filler apna Card Number daale.');
-  if(db.users[card].password!==p) return render('Incorrect password');
+  if(!pwOk(db.users[card].password,p)) return render('Incorrect password');
   session={role:'filler',card:card}; store.set(SKEY,JSON.stringify(session)); render();
 }
 function verifyOtp(){
@@ -975,7 +977,7 @@ function setX(i,k,v){
   var s=db.sites[i]; s.x=s.x||{}; s.xo=s.xo||{};
   if(!(k in s.xo)) s.xo[k]=s.x[k]||'';
   s.x[k]=v; store.set(KEY,JSON.stringify(db));
-  remotePut('sites/'+i+'/x/'+k,v); remotePut('sites/'+i+'/xo/'+k,s.xo[k]);
+  remotePut('sites/'+i+'/x/'+k,v); remotePut('sites/'+i+'/xo/'+k,s.xo[k]); touchMeta();
 }
 function xInput(c,i,v){
   var h='onchange="setX('+i+','+qq(c.key)+',this.value)"';
@@ -991,9 +993,9 @@ function xInput(c,i,v){
 
 /* ===== TECH VIEW (sirf dekhne ke liye) ===== */
 var techTab='diesel';
-function techDieselView(){ var T=session&&session.tech; var rows=db.sites.filter(function(s){ return !T||nkey(s.tech)===T; }).filter(function(s){ return !techDieselFilter|| (s.site+' '+s.indus).toLowerCase().indexOf(techDieselFilter.toLowerCase())>-1; }).filter(inStockSet); /* STOCK-OFF FIX: Technician View me Stock OFF hai to Diesel table hi nahi dikhega — sirf tab chhupana kaafi nahi tha, Viewer seedha yahan aa jata tha */ if(session&&session.role==='tech'&&!techStockFor(T)) return '<div class="msg i">Admin ne abhi aapka Stock (Diesel) view hide kiya hai.</div>'; if(session&&session.role==='viewer') rows=rows.filter(function(s){ return techStockOf(s.tech||'Unknown'); }); var totFS=0,totSN=0,totVar=0,nVar=0; rows.forEach(function(s){ var fs=numNA0(s.stock), sn=numNA0(s.cur); totFS+=fs; totSN+=sn; totVar+=Math.max(0,sn-fs); nVar++; }); var body=rows.map(function(s){ var fs=parseFloat(s.stock), sn=parseFloat(s.cur); var vr=Math.max(0,Math.round((numNA0(s.cur)-numNA0(s.stock))*100)/100); var vc=(shouldBlinkVariance(s)?' class="alert-var-cell"':''); return '<tr><td data-label="ID">'+esc(s.indus)+'</td><td data-label="Site Name">'+esc(s.site)+'</td><td data-label="Fuel Sensor Stock">'+esc(s.stock)+'</td><td data-label="SNMP Stock">'+esc(s.cur)+'</td><td data-label="Variance (SNMP - FS)"'+vc+'>'+(vr===''?'':vr)+'</td><td data-label="Tech">'+esc(s.tech)+'</td></tr>'; }).join(''); return '<div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Search: Site / ID" value="'+esc(techDieselFilter)+'" oninput="techDieselFilter=this.value;render()"><span class="badge">'+rows.length+' sites</span><span class="badge">FS Total: '+totFS+'</span><span class="badge">SNMP Total: '+totSN+'</span><span class="badge">Variance Total: '+totVar+'</span></div><div class="tw tw-stock"><table><thead class="nofilter"><tr><th>ID</th><th>Site Name</th><th>Fuel Sensor Stock</th><th>SNMP Stock</th><th>Variance</th><th>Tech</th></tr></thead><tbody>'+(body||'<tr><td colspan="6">No sites</td></tr>')+'</tbody></table></div>'; }
+function techDieselView(){ var T=session&&session.tech; var rows=db.sites.filter(function(s){ return !T||nkey(s.tech)===T; }).filter(function(s){ return !techDieselFilter|| (s.site+' '+s.indus).toLowerCase().indexOf(techDieselFilter.toLowerCase())>-1; }).filter(inStockSet); /* STOCK-OFF FIX: Technician View me Stock OFF hai to Diesel table hi nahi dikhega — sirf tab chhupana kaafi nahi tha, Viewer seedha yahan aa jata tha */ if(session&&session.role==='tech'&&!techStockFor(T)) return '<div class="msg i">Admin ne abhi aapka Stock (Diesel) view hide kiya hai.</div>'; if(session&&session.role==='viewer') rows=rows.filter(function(s){ return techStockOf(s.tech||'Unknown'); }); var totFS=0,totSN=0,totVar=0,nVar=0; rows.forEach(function(s){ var fs=numNA0(s.stock), sn=numNA0(s.cur); totFS+=fs; totSN+=sn; totVar+=Math.max(0,sn-fs); nVar++; }); var body=rows.map(function(s){ var fs=parseFloat(s.stock), sn=parseFloat(s.cur); var vr=Math.max(0,Math.round((numNA0(s.cur)-numNA0(s.stock))*100)/100); var vc=(shouldBlinkVariance(s)?' class="alert-var-cell"':''); return '<tr><td data-label="ID">'+esc(s.indus)+'</td><td data-label="Site Name">'+esc(s.site)+'</td><td data-label="Fuel Sensor Stock">'+esc(s.stock)+'</td><td data-label="SNMP Stock">'+esc(s.cur)+'</td><td data-label="Variance (SNMP - FS)"'+vc+'>'+(vr===''?'':vr)+'</td><td data-label="Tech">'+esc(s.tech)+'</td></tr>'; }).join(''); return (session&&session.role==='tech'?stockBanner():'')+'<div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Search: Site / ID" value="'+esc(techDieselFilter)+'" oninput="techDieselFilter=this.value;render()"><span class="badge">'+rows.length+' sites</span><span class="badge">FS Total: '+totFS+'</span><span class="badge">SNMP Total: '+totSN+'</span><span class="badge">Variance Total: '+totVar+'</span></div><div class="tw tw-stock"><table><thead class="nofilter"><tr><th>ID</th><th>Site Name</th><th>Fuel Sensor Stock</th><th>SNMP Stock</th><th>Variance</th><th>Tech</th></tr></thead><tbody>'+(body||'<tr><td colspan="6">No sites</td></tr>')+'</tbody></table></div>'; }
 var techDieselFilter='';
-function techView(){ var T=session&&session.tech; var _stk=techStockFor(T), _mst=techMasterFor(T); if(!_stk&&_mst) techTab='master'; if(_stk&&!_mst) techTab='diesel'; var tabs='<div class="tabs">'+(_stk?'<button class="'+(techTab==='diesel'?'on':'')+'" onclick="techTab=\'diesel\';render()">⛽ Diesel</button>':'')+(_mst?'<button class="'+(techTab==='master'?'on':'')+'" onclick="techTab=\'master\';render()">📋 Master Data</button>':'')+'</div>'; var head='<div class="row" style="margin-bottom:10px"><span style="flex:1"></span><button onclick="showTechPw=1;render()">🔑 Change Your Password</button><button class="d" onclick="logout()">Logout</button></div>'+techPwCard(); if(T&&!_stk&&!_mst) return head+'<div class="msg i">Admin ne abhi aapko koi view allow nahi kiya.</div>'; if(T&&techHiddenFor(T)) return head+'<div class="msg i">Admin ne abhi aapka data hide kiya hai.</div>'; if(techTab==='master'){ return head+tabs+masterTechView(); } return head+tabs+techDieselView(); }
+function techView(){ var T=session&&session.tech; var _stk=techStockFor(T), _mst=techMasterFor(T); if(!_stk&&_mst) techTab='master'; if(_stk&&!_mst) techTab='diesel'; var tabs='<div class="tabs">'+(_stk?'<button class="'+(techTab==='diesel'?'on':'')+'" onclick="techTab=\'diesel\';render()">⛽ Stock</button>':'')+(_mst?'<button class="'+(techTab==='master'?'on':'')+'" onclick="techTab=\'master\';render()">📋 Master Data</button>':'')+'</div>'; var head='<div class="row" style="margin-bottom:10px"><span style="flex:1"></span><button onclick="showTechPw=1;render()">🔑 Change Your Password</button><button class="d" onclick="logout()">Logout</button></div>'+techPwCard(); if(T&&!_stk&&!_mst) return head+'<div class="msg i">Admin ne abhi aapko koi view allow nahi kiya.</div>'; if(T&&techHiddenFor(T)) return head+'<div class="msg i">Admin ne abhi aapka data hide kiya hai.</div>'; if(techTab==='master'){ return head+tabs+masterTechView(); } return head+tabs+techDieselView(); }
 function techStockOf(k){ if(!db.techStock) db.techStock={}; return db.techStock[k]===undefined?1:(db.techStock[k]?1:0); }
 function setTechStock(k,v){ if(!db.techStock) db.techStock={}; db.techStock[k]=v?1:0; saveKeys(['techStock']); render(); }
 function setAllTechStock(v){ if(!db.techStock) db.techStock={}; db.sites.forEach(function(s){ db.techStock[s.tech||'Unknown']=v?1:0; }); saveKeys(['techStock']); render(); }
@@ -1086,7 +1088,7 @@ var showTechPw=0;
 function techPwCard(){ if(!showTechPw) return ''; var who=(session&&session.tech)?'Technician: '+esc((db.techUsers[session.tech]||{}).name||''):('Card: '+esc(cardDisp(session?session.card:''))); return '<div class="card" style="max-width:none"><h2>🔑 Change Your Password</h2><div class="small">'+who+' - This password is only yours.</div><label>Current Password</label><input type="password" id="pw_old" placeholder="Current password"><label>New Password (min 3)</label><input type="password" id="pw_new" placeholder="New password"><label>Confirm New Password</label><input type="password" id="pw_new2" placeholder="Confirm new password"><div class="row" style="margin-top:10px"><button class="p" onclick="doTechPwChange()">Save New Password</button><button onclick="showTechPw=0;render()">Cancel</button></div><div id="pwmsg"></div></div>'; }
 function doTechPwChange(){ var old=document.getElementById('pw_old').value, nw=document.getElementById('pw_new').value, nw2=document.getElementById('pw_new2').value, out=document.getElementById('pwmsg'); var cur, saveFn; if(session&&session.tech){ cur=db.techUsers[session.tech].password; saveFn=function(v){ db.techUsers[session.tech].password=v; remotePut('techUsers/'+encodeURIComponent(session.tech),db.techUsers[session.tech]); }; } else if(session&&session.card){ cur=(db.users[session.card]||{}).password; saveFn=function(v){ db.users[session.card].password=v; remotePut('users/'+encodeURIComponent(session.card)+'/password',v); }; } else return; if(old!==cur){ out.innerHTML='<div class="msg e">Current password is wrong. Contact Admin to reset.</div>'; return; } if(!nw||nw.length<3){ out.innerHTML='<div class="msg e">New password must be min 3 characters</div>'; return; } if(nw!==nw2){ out.innerHTML='<div class="msg e">Both new passwords do not match</div>'; return; } saveFn(nw); save(); showTechPw=0; alert('Password changed. Login with the new password next time.'); render(); }
 function fillerView(card){
-  if(fillerTab==='master') return masterFillerView();
+  fillerTab='diesel'; /* Master sirf Technician view me */
   var T=session&&session.tech;
   var cards=myCards();
   if(!cards.length) return '<div class="msg i">Admin ne abhi aapka data hide kiya hai.</div><div style="margin-top:10px"><button class="d" onclick="logout()">Logout</button></div>';
@@ -1153,12 +1155,11 @@ function fillerView(card){
   var _okC=0,_nokC=0; rows.forEach(function(o){ if(normReq(o.s.req)==='ok') _okC++; else if(normReq(o.s.req)==='Not OK') _nokC++; });
   h+='<div class="mfbar"><input type="search" placeholder="Search: ID / Site / Tech" value="'+esc(fq)+'" oninput="filterFiller(this.value)">'+reqSel('render()')+'<span class="small" style="font-weight:700">OK: '+_okC+' | NOT OK: '+_nokC+' | Total: '+rows.length+'</span></div>';
   h+='<div class="tw ft fit"><table>'+cgF(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(xcols.map(function(){return 'x';})).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
-  h+='<div class="mtabs"><button class="'+(fillerTab==='diesel'?'on':'')+'" onclick="fillerTab=\'diesel\';render()">⛽ Diesel Data</button><button class="'+(fillerTab==='master'?'on':'')+'" onclick="fillerTab=\'master\';render()">📋 Master (Tech-wise)</button></div>';
   if(!frozen) h+='<div class="sticky-submit"><button class="g" onclick="openSubmitModal()">Submit &amp; Lock for the Day →</button></div>';
   return h;
 }
-function setVal(i,label,v){ db.sites[i].vals[label]=v; store.set(KEY,JSON.stringify(db)); remotePut('sites/'+i+'/vals/'+encodeURIComponent(label),v); }
-function setRemark(i,v){ db.sites[i].remark=String(v).slice(0,20); store.set(KEY,JSON.stringify(db)); remotePut('sites/'+i+'/remark',db.sites[i].remark); }
+function setVal(i,label,v){ db.sites[i].vals[label]=v; store.set(KEY,JSON.stringify(db)); remotePut('sites/'+i+'/vals/'+encodeURIComponent(label),v); touchMeta(); }
+function setRemark(i,v){ db.sites[i].remark=String(v).slice(0,20); store.set(KEY,JSON.stringify(db)); remotePut('sites/'+i+'/remark',db.sites[i].remark); touchMeta(); }
 function submitAll(){ openSubmitModal(); }
 function changePw(card){
   if(session&&session.tech) return changeTechPw();
@@ -1385,7 +1386,9 @@ function refreshData(){
   document.getElementById('app').innerHTML=adminView();
   if(idx>=0){ var n=document.querySelectorAll('#app thead input, #app .fg input')[idx]; if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } }
 }
-function exportCsv(){
+function freshThen(cb){ if(!DB_URL||!session||session.role!=='admin'||pending>0){ cb(); return; } fetch(DB_URL.replace(/\/$/,'')+'/db.json').then(function(r){return r.json();}).then(function(d){ if(d&&d.sites&&pending===0){ applyRemote(d); } cb(); }).catch(function(){ cb(); }); }
+function exportCsv(){ freshThen(exportCsvNow); }
+function exportCsvNow(){
   var cols=['ID','Site Name','FS Stock','Card No','SNMP Stock','Diesel Req.','SNMP DG RH','Avg SNMP RH','Tech','Cluster'].concat(db.dates.map(function(d){return d.label;})).concat(db.cols.map(function(c){return c.label;})).concat(['Remark','Submitted']);
   var lines=[cols.map(csvQ).join(',')];
   db.sites.filter(function(s){ return inStockSet(s)&&matchFilter(s); }).forEach(function(s){
@@ -1447,7 +1450,7 @@ function exportJpegFiller(){ exportJpeg(session?'filler':null); }
 function uploadTab(){
   return '<div class="msg i">CSV columns: ID, Site Name, FS Stock, Card No, SNMP Stock, Diesel Req., SNMP DG RH, Avg SNMP RH, Tech</div>'+
     '<div class="msg i">📅 <b>Stock Date:</b> Jis din ka CSV hai, wahi date chuno. Ye date sabko upar dikhegi.</div><div class="row"><label style="margin:0">Stock Date <input type="date" id="stockDateInput" value="'+(db.stockDate||'')+'"></label></div>'+'<div class="row"><input type="file" id="f" accept=".csv" class="grow">'+
-    '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="rep" style="width:auto"> Purana stock data hatao (Master safe rahega)</label>'+
+    '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" id="rep" checked style="width:auto"> Purana stock data hatao — sirf is file ka stock dikhega (Master safe rahega)</label>'+
     '<button class="p" onclick="importCsv()">Upload</button></div><div id="upmsg"></div><div class="msg i" style="margin-top:10px"><b>One-time Cleanup (sirf ek baar):</b> Jo sites Stock Upload me nahi thi aur jinme na stock hai, na filler ki entry, na Master entry — wo DB se <b>hamesha ke liye delete</b> ho jayengi. <button class="d" style="margin-top:6px" onclick="cleanupOldSites()">One-time Cleanup — Bina-stock wali purani sites delete karo</button><div id="cleanmsg"></div></div>'+'<div class="msg i">⚠️ Ye tab <b>SIRF stock upload</b> ke liye hai. Stock upload sirf stock fields (FS Stock, SNMP Stock, Diesel Req., SNMP DG RH, Avg SNMP RH) update karega — <b>Master data ko chhuega bhi nahi</b>. Master upload ke liye <b>Master (Standard)</b> tab me jao.</div>';
 }
 function cleanupOldSites(){
@@ -1557,7 +1560,7 @@ function setTeamUser(un,field,val){ (db.teamUsers||[]).forEach(function(x){ if(x
 function delTeamUser(un){ if(!confirm('Is team member ko delete karna hai?')) return; db.teamUsers=(db.teamUsers||[]).filter(function(x){ return x.username!==un; }); save(); render(); }
 function usersTab(){
   var seen={}, cards=[];
-  db.sites.forEach(function(s){ if(!seen[s.card]){ seen[s.card]=1; cards.push(s.card); } });
+  db.sites.forEach(function(s){ if(s.card&&!seen[s.card]){ seen[s.card]=1; cards.push(s.card); } });
   var rows=cards.map(function(c){
     var u=db.users[c]||{};
     var tech=''; for(var i=0;i<db.sites.length;i++){ if(db.sites[i].card===c){ tech=db.sites[i].tech; break; } }
