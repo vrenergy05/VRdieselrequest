@@ -1770,8 +1770,7 @@ sec('Main meters (take both photos within 2 minutes)');
 f('mstat','EB meter status *');f('ebkwh','EB kWh');f('ebkvah','EB kVAh');ph('p_eb','EB meter photo *');
 f('src','Reading source *');
 function when(w){F[F.length-1].w=w;}
-f('ipms','Reading (kWh)');when(['IPMS','Other']);
-f('dca','DC load (A)');when(['SPS','SP']);f('dcv','Voltage (V)');when(['SPS','SP']);
+f('ipms','Reading');when(['IPMS','SPS','SP','Other']);
 ph('p_ipms','Source reading photo *');when(['IPMS','SPS','SP','Other']);P.p_sps='SPS photo';
 sec('Channel-wise load');
 [1,2,3,4].forEach(function(n){var g='Channel '+n;f('c'+n+'op',g+' OPCO',g,'OPCO');f('c'+n+'a',g+' load (A)',g,'Amp');ph('p_c'+n,g+' photo',g);});
@@ -1800,7 +1799,7 @@ function form(){var h='';F.forEach(function(x,i){if(x.h){h+='<h3>'+x.h+'</h3>';r
  h+=ctl(x);if(!F[i+1]||F[i+1].g!==x.g)h+='</div></div>';});
  return h+'<div class="sticky-submit"><button class="p" '+(busy?'disabled':'')+' onclick="AU.submit()">'+(busy?'Uploading…':'Submit audit')+'</button></div>';}
 function row(r){var o={'Date/Time':new Date(r.at).toLocaleString('en-IN'),'Technician':r.tech};F.forEach(function(x){if(x.k&&!x.ph)o[x.l]=r.v[x.k]||'';});
- o['SPS DC load kW']=+(Math.abs((+r.v.dca||0)*(+r.v.dcv||0))/1000).toFixed(2);o['Photos']=Object.keys(r.ph||{}).length;o['Photo gap (min)']=r.gap;return o;}
+ o['Photos']=Object.keys(r.ph||{}).length;o['Photo gap (min)']=r.gap;return o;}
 function table(){var a=list();if(!a.length)return '<div class="msg i">No audits found.</div>';var h=Object.keys(row(a[0]));
  return '<div class="tw au" style="max-height:70vh"><table><tr><th>Action</th>'+h.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr>'+a.map(function(r){var o=row(r);return '<tr><td><button onclick="AU.view(\''+r.id+'\')">View</button> <button onclick="AU.zip(\''+r.id+'\')">ZIP</button></td>'+h.map(function(k){return '<td>'+esc(o[k])+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';}
 function detail(){var r=R[open.id],o=row(r),edit=!mine();
