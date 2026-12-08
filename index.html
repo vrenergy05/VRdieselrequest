@@ -1770,7 +1770,7 @@ try{ render(); }catch(e){
 .au .f>span{background:#e0e0e0;padding:8px;color:#555}.au .f>div{background:#fff;padding:5px;min-width:0}
 .au input:not([type=file]),.au textarea,.au select{width:100%;font-size:16px}.au input[type=file]{max-width:100%}
 .au .g{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.au .g>input:not([type=file]),.au .g>select{width:90px}.au .g img{width:60px;margin:0}
-.au img{width:130px;display:block;margin-top:4px;cursor:zoom-in}.au td{white-space:nowrap}
+.au img{width:130px;display:block;margin-top:4px;cursor:zoom-in}.au td,.au th{white-space:nowrap}
 </style>
 <script>
 (function(){
@@ -1782,11 +1782,11 @@ sec('EB meter (take EB and source photos within 2 minutes)');
 f('mstat','EB meter status *');f('ebkwh','EB kWh');f('ebkvah','EB kVAh');ph('p_eb','EB meter photo *');
 sec('SP / SPS / IPMS reading');f('src','Source type *');
 function when(w){F[F.length-1].w=w;}
-f('ipms','Reading');when(['IPMS','SPS','SP','Other']);
+f('ipms','Reading *');when(['IPMS','SPS','SP','Other']);
 ph('p_ipms','Source reading photo *');when(['IPMS','SPS','SP','Other']);P.p_sps='SPS photo';
 sec('Channel-wise load');
 [1,2,3,4].forEach(function(n){var g='Channel '+n;f('c'+n+'op',g+' OPCO',g,'OPCO');f('c'+n+'a',g+' load (A)',g,'Amp');ph('p_c'+n,g+' photo',g);});
-sec('RCA');f('rcat','RCA');f('sub','Sub RCA');f('action','Action Taken');f('rca','Remarks (optional)');f('status','Status *');
+sec('RCA');f('rcat','RCA *');f('sub','Sub RCA *');f('action','Action Taken *');f('rca','Remarks *');f('status','Status *');
 
 function url(p){return DB_URL.replace(/\/$/,'')+'/'+p+'.json';}
 function api(p,m,b){return fetch(url(p),m?{method:m,body:JSON.stringify(b)}:undefined).then(function(r){if(!r.ok)throw new Error('Server error '+r.status+' (check Firebase rules)');return r.json();});}
@@ -1818,8 +1818,8 @@ function form(){var h='';F.forEach(function(x,i){if(x.h){h+='<h3>'+x.h+'</h3>';r
  if(!x.g){h+='<div class="f"><span>'+x.l+'</span><div>'+ctl(x)+'</div></div>';return;}
  if(!F[i-1]||F[i-1].g!==x.g)h+='<div class="f"><span>'+x.g+'</span><div class="g">';
  h+=ctl(x);if(!F[i+1]||F[i+1].g!==x.g)h+='</div></div>';});
- return h+'<div class="sticky-submit"><button class="p" '+(busy?'disabled':'')+' onclick="AU.submit()">'+(busy?'Uploading…':'Submit audit')+'</button></div>';}
-function row(r){var o={'Date/Time':new Date(r.at).toLocaleString('en-IN'),'Technician':r.tech};F.forEach(function(x){if(x.k&&!x.ph)o[x.l]=r.v[x.k]||'';});
+ return h+'<div class="sticky-submit"><button class="p" '+(busy?'disabled':'')+' onclick="AU.submit()">'+(busy?'Uploading…':'Submit audit')+'</button> <button type="button" '+(busy?'disabled':'')+' onclick="AU.reset()">Reset form</button></div>';}
+function row(r){var o={'Date/Time':new Date(r.at).toLocaleString('en-IN'),'Technician':r.tech};F.forEach(function(x){if(x.k&&!x.ph)o[x.l.replace(/ \*$/,'')]=r.v[x.k]||'';});
  return o;}
 function table(){var a=list();if(!a.length)return '<div class="msg i">No audits found.</div>';var h=Object.keys(row(a[0]));
  return '<div class="tw au" style="max-height:70vh"><table><tr><th>Action</th>'+h.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr>'+a.map(function(r){var o=row(r);return '<tr><td><button onclick="AU.view(\''+r.id+'\')">View</button> <button onclick="AU.zip(\''+r.id+'\')">ZIP</button></td>'+h.map(function(k){return '<td>'+esc(o[k])+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';}
@@ -1828,7 +1828,7 @@ function detail(){var r=R[open.id],o=row(r),edit=!mine();
  if(x.ph)v=open.p[x.k]?img(open.p[x.k]):'No photo';else if(edit&&x.k==='status')v=sel(' id="e_status"',String(r.v.status||''),ST.map(function(y){return [y,y];}),'Select');else if(edit&&x.k==='rca')v='<textarea rows="4" id="e_'+x.k+'">'+esc(r.v[x.k]||'')+'</textarea>';else v=esc(r.v[x.k]||'');
  return '<div class="f"><span>'+x.l+'</span><div>'+v+'</div></div>';}).join('')+'<p>'+esc(r.tech)+', '+o['Date/Time']+'</p>'+(edit?'<button class="p" onclick="AU.rca()">Save status & remarks</button>':'');}
 function body(){var m=msg?'<div class="msg i">'+esc(msg)+'</div>':'';if(open)return m+'<div class="au">'+detail()+'</div>';
- var bar='<div class="row" style="margin:12px 0"><input placeholder="Site ID / name / technician" value="'+esc(q)+'" onchange="AU.find(this.value)"><button onclick="AU.reload()">Refresh</button><button class="g" onclick="AU.xls()">Export Excel</button><button class="p" onclick="AU.zip()">Download all (ZIP)</button></div>';
+ var bar='<div class="row" style="margin:12px 0"><input placeholder="Site ID / name / technician" value="'+esc(q)+'" onchange="AU.find(this.value)"><button onclick="AU.reload()">Refresh</button><button class="g" onclick="AU.xls()">Export Excel</button><button class="p" onclick="AU.zip()">Download all (ZIP)</button>'+(session.role==='admin'?'<button class="d" onclick="AU.wipe()">Reset audit data</button>':'')+'</div>';
  if(mine())return m+'<div class="au">'+form()+'</div>'+bar+table();
  return m+'<div class="msg i">Upload loss-making site list (columns: Site ID, Site Name, Technician) <input type="file" accept=".csv,.xlsx,.xls" onchange="AU.sites(this)"> Current: '+Object.keys(S).length+' sites.</div>'+bar+table();}
 function paint(){var e=document.getElementById('costRoot');if(e)e.innerHTML=body();}
@@ -1838,10 +1838,12 @@ function book(a){var w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX
 function photos(id){return api('auditPhotos/'+id).then(function(p){return p||{};});}
 
 window.AU={
+ reset:function(){if(!confirm('Clear the whole form, including photos?'))return;D={v:{},p:{},t:{}};keep();msg='';paint();scrollTo(0,0);},
+ wipe:function(){if(session.role!=='admin')return;if(prompt('This permanently deletes ALL audits and photos for everyone. Download the ZIP first. Type RESET to confirm.')!=='RESET')return;api('audit','DELETE').then(function(){return api('auditPhotos','DELETE');}).then(function(){R={};msg='All audit data deleted';paint();}).catch(function(e){alert(e.message);});},
  tab:function(x){on=x;open=null;msg='';if(x&&mine()){D={v:{},p:{},t:{}};try{D=JSON.parse(localStorage.getItem('AUD_'+session.tech))||D;}catch(e){}}var c=document.getElementById('costRoot');if(c)c.remove();render();if(x)load();},
  set:function(k,v){var old=D.v[k];D.v[k]=v;if(k==='site'){var s=mySites().filter(function(s){return String(s.id)===v;})[0];D.v.name=s?s.name:'';paint();}if(k==='src'&&old!==v){delete D.v.ipms;delete D.v.dca;delete D.v.dcv;delete D.p.p_ipms;delete D.p.p_sps;paint();}if(k==='rcat'){delete D.v.sub;delete D.v.action;paint();}if(k==='sub'){var l=(RC[D.v.rcat]||{})[v]||[];D.v.action=l.length===1?l[0]:'';paint();}keep();},
  pic:function(k,el){var file=el.files[0];if(!file)return;var i=new Image();i.onload=function(){var z=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*z;c.height=i.height*z;c.getContext('2d').drawImage(i,0,0,c.width,c.height);D.p[k]=c.toDataURL('image/jpeg',0.7);D.t[k]=file.lastModified;URL.revokeObjectURL(i.src);keep();paint();};i.src=URL.createObjectURL(file);},
- submit:function(){if(D.v.rcat&&!D.v.status){alert('Please select Status');return;}var main=['p_eb','p_ipms'];if(!D.v.site||!D.v.mstat||!D.v.src||main.some(function(k){return !D.p[k];})){alert('Site ID, meter status, source type and both photos are required');return;}
+ submit:function(){var miss=F.filter(function(x){return ['ipms','rcat','sub','action','rca','status'].indexOf(x.k)>-1&&!String(D.v[x.k]||'').trim();}).map(function(x){return x.l.replace(/ \*$/,'');});if(miss.length){alert('Please fill: '+miss.join(', '));return;}var main=['p_eb','p_ipms'];if(!D.v.site||!D.v.mstat||!D.v.src||main.some(function(k){return !D.p[k];})){alert('Site ID, meter status, source type and both photos are required');return;}
   var t=main.map(function(k){return D.t[k];}),gap=+((Math.max.apply(null,t)-Math.min.apply(null,t))/60000).toFixed(1);
   if(gap>2&&!confirm('Gap between meter photos is '+gap+' minutes. Submit anyway?'))return;
   var id=Date.now()+'_'+safe(D.v.site),ph={};Object.keys(D.p).forEach(function(k){ph[k]=1;});
