@@ -1750,5 +1750,96 @@ try{ render(); }catch(e){
   };
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+.au h3{background:#c9c9c9;color:#555;text-align:center;margin:14px 0 2px;padding:7px;font-size:15px}
+.au .f{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:2px;margin-bottom:2px}
+.au .f>span{background:#e0e0e0;padding:8px;color:#555}.au .f>div{background:#fff;padding:5px;min-width:0}
+.au input:not([type=file]),.au textarea,.au select{width:100%;font-size:16px}.au input[type=file]{max-width:100%}
+.au .g{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.au .g>input:not([type=file]),.au .g>select{width:90px}.au .g img{width:60px;margin:0}
+.au img{width:130px;display:block;margin-top:4px;cursor:zoom-in}.au td{white-space:nowrap}
+</style>
+<script>
+(function(){
+var on=false,D={v:{},p:{},t:{}},R={},S={},open=null,q='',msg='',busy=false;
+var F=[],P={};
+function sec(t){F.push({h:t});} function f(k,l,g,s){F.push({k:k,l:l,g:g,s:s});} function ph(k,l,g){F.push({k:k,l:l,g:g,ph:1});P[k]=l;}
+sec('Site details');f('site','Site ID');f('name','Site Name');
+sec('Main meters (take all 3 photos within 2 minutes)');
+f('ebkwh','EB kWh');f('ebkvah','EB kVAh');ph('p_eb','EB meter photo *');
+f('ipms','IPMS total kWh');ph('p_ipms','IPMS photo *');
+f('dca','SPS total DC load (A)');f('dcv','SPS voltage (V)');ph('p_sps','SPS photo *');
+sec('Channel-wise load');
+[1,2,3,4].forEach(function(n){var g='Channel '+n;f('c'+n+'op',g+' OPCO',g,'OPCO');f('c'+n+'a',g+' load (A)',g,'Amp');ph('p_c'+n,g+' photo',g);});
+sec('Clamp meter current (optional)');
+[['eb','EB cable','p_clEB'],['ip','IPMS input','p_clIP']].forEach(function(c){var g=c[1]+' (A)';['R','Y','B'].forEach(function(x){f(c[0]+x,c[1]+' '+x,g,x);});ph(c[2],c[1]+' photo',g);});
+sec('RCA');f('rca','Root cause');f('action','Action plan');
+
+function url(p){return DB_URL.replace(/\/$/,'')+'/'+p+'.json';}
+function api(p,m,b){return fetch(url(p),m?{method:m,body:JSON.stringify(b)}:undefined).then(function(r){if(!r.ok)throw new Error('Server error '+r.status+' (check Firebase rules)');return r.json();});}
+function mine(){return session.role==='tech';}
+function list(){return Object.keys(R).sort().reverse().map(function(i){return R[i];}).filter(function(r){return (!mine()||r.tk===session.tech)&&(!q||(r.v.site+' '+r.v.name+' '+r.tech).toLowerCase().indexOf(q.toLowerCase())>-1);});}
+function load(){Promise.all([api('audit'),api('auditSites')]).then(function(a){R=a[0]||{};S=a[1]||{};paint();}).catch(function(e){msg=e.message;paint();});}
+function mySites(){var own=function(s){return nkey(s.tech)===session.tech;};var a=Object.keys(S).map(function(k){return S[k];}).filter(own);if(!a.length)a=db.sites.map(function(s){return{id:s.indus,name:s.site,tech:s.tech};}).filter(own);return a;}
+function keep(){try{localStorage.setItem('AUD_'+session.tech,JSON.stringify(D));}catch(e){}}
+function sel(a,v,opts,first){return '<select'+a+'><option value="">'+first+'</option>'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===v?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>';}
+function inp(x){var k=x.k,v=String(D.v[k]||''),a=' oninput="AU.set(\''+k+'\',this.value)"';
+ if(k==='site')return sel(' onchange="AU.set(\'site\',this.value)"',v,mySites().map(function(s){return [s.id,s.id];}),'Select Site ID');
+ if(/^c\dop$/.test(k))return sel(a,v,['Airtel','Jio','VIL','BSNL','Other'].map(function(o){return [o,o];}),'Select OPCO');
+ if(k==='rca'||k==='action')return '<textarea rows="2"'+a+'>'+esc(v)+'</textarea>';
+ return '<input'+(k==='name'?' readonly placeholder="Auto-filled"':' placeholder="'+(x.s||'')+'"')+' value="'+esc(v)+'"'+a+'>';}
+function img(src){return '<img src="'+src+'" onclick="AU.zoom(this.src)">';}
+function ctl(x){return x.ph?'<input type="file" accept="image/*" onchange="AU.pic(\''+x.k+'\',this)">'+(D.p[x.k]?img(D.p[x.k]):''):inp(x);}
+function form(){var h='';F.forEach(function(x,i){if(x.h){h+='<h3>'+x.h+'</h3>';return;}
+ if(!x.g){h+='<div class="f"><span>'+x.l+'</span><div>'+ctl(x)+'</div></div>';return;}
+ if(!F[i-1]||F[i-1].g!==x.g)h+='<div class="f"><span>'+x.g+'</span><div class="g">';
+ h+=ctl(x);if(!F[i+1]||F[i+1].g!==x.g)h+='</div></div>';});
+ return h+'<div class="sticky-submit"><button class="p" '+(busy?'disabled':'')+' onclick="AU.submit()">'+(busy?'Uploading…':'Submit audit')+'</button></div>';}
+function row(r){var o={'Date/Time':new Date(r.at).toLocaleString('en-IN'),'Technician':r.tech};F.forEach(function(x){if(x.k&&!x.ph)o[x.l]=r.v[x.k]||'';});
+ o['SPS DC load kW']=+(Math.abs((+r.v.dca||0)*(+r.v.dcv||0))/1000).toFixed(2);o['Photos']=Object.keys(r.ph||{}).length;o['Photo gap (min)']=r.gap;return o;}
+function table(){var a=list();if(!a.length)return '<div class="msg i">No audits found.</div>';var h=Object.keys(row(a[0]));
+ return '<div class="tw au" style="max-height:70vh"><table><tr><th>Action</th>'+h.map(function(x){return '<th>'+x+'</th>';}).join('')+'</tr>'+a.map(function(r){var o=row(r);return '<tr><td><button onclick="AU.view(\''+r.id+'\')">View</button> <button onclick="AU.zip(\''+r.id+'\')">ZIP</button></td>'+h.map(function(k){return '<td>'+esc(o[k])+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';}
+function detail(){var r=R[open.id],o=row(r),edit=!mine();
+ return '<button onclick="AU.view()">Back</button> <button class="g" onclick="AU.zip(\''+r.id+'\')">Download site ZIP</button>'+F.map(function(x){if(x.h)return '<h3>'+x.h+'</h3>';var v;
+ if(x.ph)v=open.p[x.k]?img(open.p[x.k]):'No photo';else if(edit&&(x.k==='rca'||x.k==='action'))v='<textarea rows="4" id="e_'+x.k+'">'+esc(r.v[x.k]||'')+'</textarea>';else v=esc(r.v[x.k]||'');
+ return '<div class="f"><span>'+x.l+'</span><div>'+v+'</div></div>';}).join('')+'<p>'+esc(r.tech)+', '+o['Date/Time']+'</p>'+(edit?'<button class="p" onclick="AU.rca()">Save RCA</button>':'');}
+function body(){var m=msg?'<div class="msg i">'+esc(msg)+'</div>':'';if(open)return m+'<div class="au">'+detail()+'</div>';
+ var bar='<div class="row" style="margin:12px 0"><input placeholder="Site ID / name / technician" value="'+esc(q)+'" onchange="AU.find(this.value)"><button onclick="AU.reload()">Refresh</button><button class="g" onclick="AU.xls()">Export Excel</button><button class="p" onclick="AU.zip()">Download all (ZIP)</button></div>';
+ if(mine())return m+'<div class="au">'+form()+'</div>'+bar+table();
+ return m+'<div class="msg i">Upload loss-making site list (columns: Site ID, Site Name, Technician) <input type="file" accept=".csv,.xlsx,.xls" onchange="AU.sites(this)"> Current: '+Object.keys(S).length+' sites.</div>'+bar+table();}
+function paint(){var e=document.getElementById('costRoot');if(e)e.innerHTML=body();}
+function saveAs(b,n){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();}
+function safe(s){return String(s||'site').replace(/[^\w-]+/g,'_');}
+function book(a){var w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(a.map(row)),'Audit');return w;}
+function photos(id){return api('auditPhotos/'+id).then(function(p){return p||{};});}
+
+window.AU={
+ tab:function(x){on=x;open=null;msg='';if(x&&mine()){D={v:{},p:{},t:{}};try{D=JSON.parse(localStorage.getItem('AUD_'+session.tech))||D;}catch(e){}}var c=document.getElementById('costRoot');if(c)c.remove();render();if(x)load();},
+ set:function(k,v){D.v[k]=v;if(k==='site'){var s=mySites().filter(function(s){return String(s.id)===v;})[0];D.v.name=s?s.name:'';paint();}keep();},
+ pic:function(k,el){var file=el.files[0];if(!file)return;var i=new Image();i.onload=function(){var z=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*z;c.height=i.height*z;c.getContext('2d').drawImage(i,0,0,c.width,c.height);D.p[k]=c.toDataURL('image/jpeg',0.7);D.t[k]=file.lastModified;URL.revokeObjectURL(i.src);keep();paint();};i.src=URL.createObjectURL(file);},
+ submit:function(){var main=['p_eb','p_ipms','p_sps'];if(!D.v.site||main.some(function(k){return !D.p[k];})){alert('Site ID and all 3 meter photos are required');return;}
+  var t=main.map(function(k){return D.t[k];}),gap=+((Math.max.apply(null,t)-Math.min.apply(null,t))/60000).toFixed(1);
+  if(gap>2&&!confirm('Gap between meter photos is '+gap+' minutes. Submit anyway?'))return;
+  var id=Date.now()+'_'+safe(D.v.site),ph={};Object.keys(D.p).forEach(function(k){ph[k]=1;});
+  var r={id:id,at:Date.now(),tk:session.tech,tech:(db.techUsers[session.tech]||{}).name||session.tech,v:D.v,ph:ph,gap:gap};
+  busy=true;paint();api('auditPhotos/'+id,'PUT',D.p).then(function(){return api('audit/'+id,'PUT',r);}).then(function(){R[id]=r;D={v:{},p:{},t:{}};keep();msg='Audit submitted';busy=false;paint();scrollTo(0,0);}).catch(function(e){busy=false;msg='Upload failed, your data is still in the form: '+e.message;paint();scrollTo(0,0);});},
+ view:function(id){msg='';if(!id){open=null;return paint();}photos(id).then(function(p){open={id:id,p:p};paint();scrollTo(0,0);}).catch(function(e){alert(e.message);});},
+ rca:function(){var r=R[open.id],v={};for(var k in r.v)v[k]=r.v[k];v.rca=document.getElementById('e_rca').value;v.action=document.getElementById('e_action').value;api('audit/'+r.id+'/v','PUT',v).then(function(){r.v=v;msg='RCA saved';paint();}).catch(function(e){alert(e.message);});},
+ find:function(v){q=v;paint();},reload:load,
+ xls:function(){var a=list();if(!a.length)return alert('No data');XLSX.writeFile(book(a),'Power_Audit.xlsx');},
+ zip:function(id){var a=id?[R[id]]:list();if(!a.length)return alert('No data');var z=new JSZip();z.file('Power_Audit.xlsx',XLSX.write(book(a),{type:'array',bookType:'xlsx'}));
+  a.reduce(function(c,r){return c.then(function(){return photos(r.id).then(function(p){var d=z.folder(safe(r.v.site)).folder(new Date(r.at).toISOString().slice(0,10)+'_'+r.id.split('_')[0]);Object.keys(p).forEach(function(k){d.file(safe(P[k])+'.jpg',p[k].split(',')[1],{base64:true});});});});},Promise.resolve()).then(function(){return z.generateAsync({type:'blob'});}).then(function(b){saveAs(b,(id?safe(a[0].v.site):'All_sites')+'_audit.zip');}).catch(function(e){alert(e.message);});},
+ sites:function(el){var fr=new FileReader();fr.onload=function(){var o={};XLSX.utils.sheet_to_json(XLSX.read(fr.result,{type:'array'}).Sheets[XLSX.read(fr.result,{type:'array'}).SheetNames[0]],{defval:''}).forEach(function(x,i){var n={};for(var k in x)n[nh(k)]=x[k];var sid=n.siteid||n.indusid;if(sid)o['s'+i]={id:String(sid),name:n.sitename||'',tech:n.technician||n.technicianname||n.tech||''};});
+  if(!Object.keys(o).length)return alert('Site ID column not found');api('auditSites','PUT',o).then(function(){S=o;msg=Object.keys(o).length+' sites uploaded';paint();}).catch(function(e){alert(e.message);});};fr.readAsArrayBuffer(el.files[0]);},
+ zoom:function(src){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#000d;z-index:99999;display:flex;align-items:center;justify-content:center';var i=new Image();i.src=src;i.style.cssText='max-width:96%;max-height:96%';d.appendChild(i);d.onclick=function(){d.remove();};document.body.appendChild(d);}
+};
+['techView','viewerView','adminView'].forEach(function(n){var o=window[n];window[n]=function(){
+ var tabs='<div class="tabs"><button class="'+(on?'':'on')+'" onclick="AU.tab(false)">Dashboard</button><button class="'+(on?'on':'')+'" onclick="AU.tab(true)">💰 Cost Opt.</button></div>';
+ return on?tabs+'<div class="row"><b>Site Power Audit</b><span style="flex:1"></span><button class="d" onclick="AU.tab(false);logout()">Logout</button></div><div id="costRoot">'+body()+'</div>':tabs+o();};});
+var _r=window.render;window.render=function(e){if(!session)on=false;if(on&&document.getElementById('costRoot'))return;return _r(e);};
+render();
+})();
+</script>
 </body>
 </html>
