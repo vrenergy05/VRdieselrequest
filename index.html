@@ -1766,14 +1766,15 @@ var on=false,D={v:{},p:{},t:{}},R={},S={},open=null,q='',msg='',busy=false;
 var F=[],P={};
 function sec(t){F.push({h:t});} function f(k,l,g,s){F.push({k:k,l:l,g:g,s:s});} function ph(k,l,g){F.push({k:k,l:l,g:g,ph:1});P[k]=l;}
 sec('Site details');f('site','Site ID');f('name','Site Name');
-sec('Main meters (take all 3 photos within 2 minutes)');
-f('ebkwh','EB kWh');f('ebkvah','EB kVAh');ph('p_eb','EB meter photo *');
-f('ipms','IPMS total kWh');ph('p_ipms','IPMS photo *');
-f('dca','SPS total DC load (A)');f('dcv','SPS voltage (V)');ph('p_sps','SPS photo *');
+sec('Main meters (take both photos within 2 minutes)');
+f('mstat','EB meter status *');f('ebkwh','EB kWh');f('ebkvah','EB kVAh');ph('p_eb','EB meter photo *');
+f('src','Reading source *');
+function when(w){F[F.length-1].w=w;}
+f('ipms','Reading (kWh)');when(['IPMS','Other']);
+f('dca','DC load (A)');when(['SPS','SP']);f('dcv','Voltage (V)');when(['SPS','SP']);
+ph('p_ipms','Source reading photo *');when(['IPMS','SPS','SP','Other']);P.p_sps='SPS photo';
 sec('Channel-wise load');
 [1,2,3,4].forEach(function(n){var g='Channel '+n;f('c'+n+'op',g+' OPCO',g,'OPCO');f('c'+n+'a',g+' load (A)',g,'Amp');ph('p_c'+n,g+' photo',g);});
-sec('Clamp meter current (optional)');
-[['eb','EB cable','p_clEB'],['ip','IPMS input','p_clIP']].forEach(function(c){var g=c[1]+' (A)';['R','Y','B'].forEach(function(x){f(c[0]+x,c[1]+' '+x,g,x);});ph(c[2],c[1]+' photo',g);});
 sec('RCA');f('rca','Root cause');f('action','Action plan');
 
 function url(p){return DB_URL.replace(/\/$/,'')+'/'+p+'.json';}
@@ -1787,11 +1788,13 @@ function sel(a,v,opts,first){return '<select'+a+'><option value="">'+first+'</op
 function inp(x){var k=x.k,v=String(D.v[k]||''),a=' oninput="AU.set(\''+k+'\',this.value)"';
  if(k==='site')return sel(' onchange="AU.set(\'site\',this.value)"',v,mySites().map(function(s){return [s.id,s.id];}),'Select Site ID');
  if(/^c\dop$/.test(k))return sel(a,v,['Airtel','Jio','VIL','BSNL','Other'].map(function(o){return [o,o];}),'Select OPCO');
+ if(k==='mstat'||k==='src')return sel(k==='src'?' onchange="AU.set(\'src\',this.value)"':a,v,(k==='src'?['IPMS','SPS','SP','Other']:['OK','Display Faulty','Burnt']).map(function(o){return [o,o];}),'Select');
  if(k==='rca'||k==='action')return '<textarea rows="2"'+a+'>'+esc(v)+'</textarea>';
  return '<input'+(k==='name'?' readonly placeholder="Auto-filled"':' placeholder="'+(x.s||'')+'"')+' value="'+esc(v)+'"'+a+'>';}
 function img(src){return '<img src="'+src+'" onclick="AU.zoom(this.src)">';}
 function ctl(x){return x.ph?'<input type="file" accept="image/*" onchange="AU.pic(\''+x.k+'\',this)">'+(D.p[x.k]?img(D.p[x.k]):''):inp(x);}
 function form(){var h='';F.forEach(function(x,i){if(x.h){h+='<h3>'+x.h+'</h3>';return;}
+ if(x.w&&x.w.indexOf(D.v.src)<0)return;
  if(!x.g){h+='<div class="f"><span>'+x.l+'</span><div>'+ctl(x)+'</div></div>';return;}
  if(!F[i-1]||F[i-1].g!==x.g)h+='<div class="f"><span>'+x.g+'</span><div class="g">';
  h+=ctl(x);if(!F[i+1]||F[i+1].g!==x.g)h+='</div></div>';});
@@ -1816,9 +1819,9 @@ function photos(id){return api('auditPhotos/'+id).then(function(p){return p||{};
 
 window.AU={
  tab:function(x){on=x;open=null;msg='';if(x&&mine()){D={v:{},p:{},t:{}};try{D=JSON.parse(localStorage.getItem('AUD_'+session.tech))||D;}catch(e){}}var c=document.getElementById('costRoot');if(c)c.remove();render();if(x)load();},
- set:function(k,v){D.v[k]=v;if(k==='site'){var s=mySites().filter(function(s){return String(s.id)===v;})[0];D.v.name=s?s.name:'';paint();}keep();},
+ set:function(k,v){D.v[k]=v;if(k==='site'){var s=mySites().filter(function(s){return String(s.id)===v;})[0];D.v.name=s?s.name:'';paint();}if(k==='src'){delete D.v.ipms;delete D.v.dca;delete D.v.dcv;delete D.p.p_ipms;delete D.p.p_sps;paint();}keep();},
  pic:function(k,el){var file=el.files[0];if(!file)return;var i=new Image();i.onload=function(){var z=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*z;c.height=i.height*z;c.getContext('2d').drawImage(i,0,0,c.width,c.height);D.p[k]=c.toDataURL('image/jpeg',0.7);D.t[k]=file.lastModified;URL.revokeObjectURL(i.src);keep();paint();};i.src=URL.createObjectURL(file);},
- submit:function(){var main=['p_eb','p_ipms','p_sps'];if(!D.v.site||main.some(function(k){return !D.p[k];})){alert('Site ID and all 3 meter photos are required');return;}
+ submit:function(){var main=['p_eb','p_ipms'];if(!D.v.site||!D.v.mstat||!D.v.src||main.some(function(k){return !D.p[k];})){alert('Site ID, meter status, reading source and both photos are required');return;}
   var t=main.map(function(k){return D.t[k];}),gap=+((Math.max.apply(null,t)-Math.min.apply(null,t))/60000).toFixed(1);
   if(gap>2&&!confirm('Gap between meter photos is '+gap+' minutes. Submit anyway?'))return;
   var id=Date.now()+'_'+safe(D.v.site),ph={};Object.keys(D.p).forEach(function(k){ph[k]=1;});
