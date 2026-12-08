@@ -357,7 +357,7 @@ function cardDisp(c){
   if((m=/(\d+)$/.exec(c))) return ('0000'+m[1]).slice(-4);
   return c.slice(-4);
 }
-var CW={indus:15,site:26,stock:8,card:8,cur:9,req:8,hrs:9,avg:9,tech:11,date:9,remark:14,status:10};
+var CW={rca:13,theft:9,tdate:12,indus:15,site:26,stock:8,card:8,cur:9,req:8,hrs:9,avg:9,tech:11,date:9,remark:14,status:10};
 function cg(keys){
   var t=0; keys.forEach(function(k){ t+=(CW[k]||9); });
   return '<colgroup>'+keys.map(function(k){ return '<col style="width:'+(((CW[k]||9)*100)/t).toFixed(2)+'%">'; }).join('')+'</colgroup>';
@@ -391,7 +391,41 @@ function techSummary(card){
   var rows=Object.keys(map).sort().map(function(k){ return '<div class="sumrow"><span>👨‍🔧 '+esc(k)+' <small style="color:#64748b">• '+map[k].filled+' entry / '+map[k].sites+' sites</small></span><b>'+map[k].qty+' L</b></div>'; }).join('');
   return {html:rows||'<div class="msg i">Abhi koi qty select nahi ki hai.</div>', total:total, filled:filled};
 }
+/* ---- RCA / EB Theft ---- */
+function today(){ var d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function ebText(s){
+  var e=s.eb||{};
+  return [e.rca==='Other'?'Other: '+(e.other||''):(e.rca||''), e.rca==='EB Theft'?(e.removed||''):'', (e.rca==='EB Theft'&&e.removed==='Yes'&&e.date)?fmtStockDate(e.date):''];
+}
+function setEb(i,k,v,redraw){
+  var e=db.sites[i].eb||{}; e[k]=v;
+  if(k==='rca'){ e={rca:v}; }
+  if(k==='removed'&&v!=='Yes') delete e.date;
+  db.sites[i].eb=e; store.set(KEY,JSON.stringify(db)); remotePut('sites/'+i+'/eb',e);
+  if(redraw) render();
+}
+function ebCells(s,i,frozen){
+  var e=s.eb||{}, t=ebText(s), c=['','',''];
+  function sel(k,list,v){ return '<select onchange="setEb('+i+','+qq(k)+',this.value,true)"><option value=""></option>'+list.map(function(o){ return '<option '+(v===o?'selected':'')+'>'+o+'</option>'; }).join('')+'</select>'; }
+  if(frozen){ c=t.map(function(x){ return esc(x||'-'); }); }
+  else {
+    c[0]=sel('rca',['EB Theft','Other'],e.rca)+(e.rca==='Other'?'<input maxlength="60" placeholder="Issue likhein" value="'+esc(e.other||'')+'" oninput="setEb('+i+','+qq('other')+',this.value)">':'');
+    c[1]=e.rca==='EB Theft'?sel('removed',['Yes','No'],e.removed):'-';
+    c[2]=(e.rca==='EB Theft'&&e.removed==='Yes')?'<input type="date" max="'+today()+'" value="'+esc(e.date||'')+'" onchange="setEb('+i+','+qq('date')+',this.value)">':'-';
+  }
+  return '<td data-label="RCA">'+c[0]+'</td><td data-label="EB Theft Removed">'+c[1]+'</td><td data-label="Removed Date">'+c[2]+'</td>';
+}
+function ebMissing(card){
+  var out='';
+  db.sites.forEach(function(s){
+    var e=s.eb||{}; if(s.card!==card) return;
+    if(e.rca==='Other'&&!String(e.other||'').trim()) out+=LF+s.indus+': Other issue likhein';
+    if(e.rca==='EB Theft'&&e.removed==='Yes'&&!e.date) out+=LF+s.indus+': Removed Date daalein';
+  });
+  return out;
+}
 function openSubmitModal(){
+  var miss=ebMissing(session.card); if(miss) return alert('Submit se pehle ye bharein:'+miss);
   var s=techSummary(session.card);
   var m='<div class="modal-bg" id="submitModal"><div class="modal"><h2 style="margin:0 0 4px">Are you sure to Submit?</h2><p class="small" style="margin:0 0 10px">Submit ke baad aaj ke liye lock ho jayega. Edit nahi hoga.</p>'+stockBanner()+s.html+'<div class="sumtotal"><span>Total Diesel Qty</span><span>'+s.total+' L</span></div><div class="row" style="margin-top:14px"><button style="flex:1" onclick="closeSubmitModal()">Cancel</button><button class="g" style="flex:1" onclick="confirmSubmit()">✅ Yes, Submit &amp; Lock for the Day</button></div></div></div>';
   document.body.insertAdjacentHTML('beforeend', m);
@@ -584,6 +618,7 @@ function fillerView(card){
   var head='';
   cols.forEach(function(c){ head+='<th class="h-'+c[0]+'">'+c[1]+'</th>'; });
   dcols.forEach(function(d){ head+='<th class="date">'+esc(d.label)+'</th>'; });
+  head+='<th>RCA</th><th>EB Theft Removed</th><th>Removed Date</th>';
   if(showRemark) head+='<th>Remark</th>';
   var head2='';
   cols.forEach(function(c){
@@ -591,6 +626,7 @@ function fillerView(card){
       : '<th><input list="dl_'+c[0]+'" placeholder="filter" value="'+esc(filters[c[0]]||'')+'" oninput="filters['+qq(c[0])+']=this.value;filterFiller()"></th>';
   });
   dcols.forEach(function(){ head2+='<th></th>'; });
+  head2+='<th></th><th></th><th></th>';
   if(showRemark) head2+='<th></th>';
 
   var body=rows.map(function(o){
@@ -604,6 +640,7 @@ function fillerView(card){
       QTY.forEach(function(q){ opt+='<option '+(v==q?'selected':'')+'>'+q+'</option>'; });
       cells+='<td class="date" '+lab+'><select onchange="setVal('+i+','+qq(esc(d.label))+',this.value)">'+opt+'</select></td>';
     });
+    cells+=ebCells(s,i,frozen);
     if(showRemark){
       cells+='<td class="k-remark" data-label="Remark">'+(frozen?esc(s.remark):'<input maxlength="20" value="'+esc(s.remark)+'" oninput="setRemark('+i+',this.value)">')+'</td>';
     }
@@ -623,7 +660,7 @@ function fillerView(card){
   if(rows.length){
     h+=dlists(rows.map(function(o){return o.s;}),cols.map(function(c){return c[0];}));
     h+='<div class="mfbar"><input type="search" placeholder="Search: ID / Site / Tech" value="'+esc(fq)+'" oninput="filterFiller(this.value)">'+reqSel('filterFiller()')+'</div>';
-    h+='<div class="tw ft fit"><table>'+cg(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr><tr class="vfr">'+head2+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
+    h+='<div class="tw ft fit"><table>'+cg(cols.map(function(c){return c[0];}).concat(dcols.map(function(){return 'date';})).concat(['rca','theft','tdate']).concat(showRemark?['remark']:[]))+'<thead class="nofilter"><tr>'+head+'</tr><tr class="vfr">'+head2+'</tr></thead><tbody id="fb">'+body+'</tbody></table></div>';
   } else {
     h+='<div class="msg i">Aapke card par koi site nahi hai.</div>';
   }
@@ -771,6 +808,7 @@ function dataTab(){
     }
   });
   db.dates.forEach(function(d){ head+='<th class="date"><span class="cl">'+esc(d.label)+'</span></th>'; });
+  ['RCA','EB Theft Removed','Removed Date'].forEach(function(n){ head+='<th><span class="cl">'+n+'</span></th>'; });
   head+='<th><span class="cl">Remark</span>'+fInput('remark')+'</th>';
   head+='<th><span class="cl">Status</span><select onchange="filters.submitted=this.value;refreshData()"><option value="">All</option><option value="1" '+(filters.submitted==='1'?'selected':'')+'>Submitted</option><option value="0" '+(filters.submitted==='0'?'selected':'')+'>Pending</option></select></th>';
   head+='</tr>';
@@ -779,6 +817,7 @@ function dataTab(){
     var s=o.s, c='';
     BASECOLS.forEach(function(b){ c+='<td class="k-'+b[0]+'" data-label="'+b[1]+'">'+cellFor(b[0],s)+'</td>'; });
     db.dates.forEach(function(d){ c+='<td class="date" data-label="'+esc(d.label)+'">'+esc(s.vals[d.label]||'')+'</td>'; });
+    ebText(s).forEach(function(x,k){ c+='<td data-label="'+['RCA','EB Theft Removed','Removed Date'][k]+'">'+esc(x)+'</td>'; });
     c+='<td data-label="Remark">'+esc(s.remark)+'</td>';
     c+='<td data-label="Status">'+((db.users[s.card]&&db.users[s.card].submitted)?'<span class="badge ok">Submitted</span>':'<span class="badge">Pending</span>')+'</td>';
     return '<tr>'+c+'</tr>';
@@ -788,7 +827,7 @@ function dataTab(){
     '<button onclick="filters={};refreshData()">Filters clear</button>'+
     '<span class="small">Column headers me filter - site id, tech, ok/not ok, status sab par.</span></div>'+
     dlists(db.sites,BASECOLS.map(function(c){return c[0];}))+
-    '<div class="tw fit"><table>'+cg(BASECOLS.map(function(c){return c[0];}).concat(db.dates.map(function(){return 'date';})).concat(['remark','status']))+'<thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="14">Koi row nahi</td></tr>')+'</tbody></table></div>';
+    '<div class="tw fit"><table>'+cg(BASECOLS.map(function(c){return c[0];}).concat(db.dates.map(function(){return 'date';})).concat(['rca','theft','tdate','remark','status']))+'<thead>'+head+'</thead><tbody>'+(body||'<tr><td colspan="14">Koi row nahi</td></tr>')+'</tbody></table></div>';
 }
 function refreshData(){
   var ae=document.activeElement, idx=-1, pos=0, ins=document.querySelectorAll('#app thead input, #app .fg input');
@@ -797,11 +836,11 @@ function refreshData(){
   if(idx>=0){ var n=document.querySelectorAll('#app thead input, #app .fg input')[idx]; if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } }
 }
 function exportCsv(){
-  var cols=['ID','Site Name','FS Stock','Card No','SNMP Stock','Diesel Req.','SNMP DG RH','Avg SNMP RH','Tech'].concat(db.dates.map(function(d){return d.label;})).concat(['Remark','Submitted']);
+  var cols=['ID','Site Name','FS Stock','Card No','SNMP Stock','Diesel Req.','SNMP DG RH','Avg SNMP RH','Tech'].concat(db.dates.map(function(d){return d.label;})).concat(['RCA','EB Theft Removed','Removed Date','Remark','Submitted']);
   function q(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
   var lines=[cols.map(q).join(',')];
   db.sites.filter(matchFilter).forEach(function(s){
-    var row=[s.indus,s.site,s.stock,s.card,s.cur,s.req,s.hrs,s.avg,s.tech].concat(db.dates.map(function(d){return s.vals[d.label]||'';})).concat([s.remark,(db.users[s.card]&&db.users[s.card].submitted)?'Yes':'No']);
+    var row=[s.indus,s.site,s.stock,s.card,s.cur,s.req,s.hrs,s.avg,s.tech].concat(db.dates.map(function(d){return s.vals[d.label]||'';})).concat(ebText(s)).concat([s.remark,(db.users[s.card]&&db.users[s.card].submitted)?'Yes':'No']);
     lines.push(row.map(q).join(','));
   });
   var a=document.createElement('a');
