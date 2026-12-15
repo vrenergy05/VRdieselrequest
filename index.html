@@ -792,7 +792,7 @@ function remotePoll(){
     fetch(DB_URL.replace(/\/$/,'')+'/db.json').then(function(r){return r.json();}).then(function(d){
       if(!d||!d.sites||pending>0) return;
       if(d.meta&&d.meta.ts&&d.meta.ts<ts) return;
-      lastMetaTs=ts; applyRemote(d);
+      lastMetaTs=ts; applyRemote(d); try{ updateAppBadge(); }catch(e){}
       if(!session) return;
       if(session.role==='viewer'){ refreshViewer(); return; }
       var at=((document.activeElement||{}).tagName||'');
@@ -862,7 +862,7 @@ function vrOneLoginView(err){
   var rem=null; try{ rem=JSON.parse(store.get('VR_REMEMBER')||'null'); }catch(e){}
   return '<div class="vrone-fullpage"><div class="vrone-hero"><h2 class="vr-one-big">VR <span>ONE</span></h2><div class="gold-line"></div><div style="font-size:14px;font-weight:900;letter-spacing:.32em;margin:10px 0 0;animation:deptIn .8s ease both .9s;background:linear-gradient(180deg,#FFE27A 0%,#FFC107 45%,#B8860B 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))">Energy Department</div></div>'+
     (err?'<div style="max-width:480px;margin:0 auto;padding:0 20px"><div class="msg e">'+esc(err)+'</div></div>':'')+
-    '<div class="vrone-login"><label>Username</label><input id="u" autocomplete="username" placeholder="Username / Card No" value="'+esc(rem?rem.u:'')+'">'+
+    '<div class="vrone-login"><label>Username</label><input id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Username / Card No" value="'+esc(rem?rem.u:'')+'">'+
     '<label>Password</label><div style="position:relative"><input id="p" type="password" autocomplete="current-password" placeholder="Password" value="'+esc(rem?rem.p:'')+'" style="padding-right:44px"><button class="g-eye" type="button" onclick="togglePw()">👁</button></div>'+
     '<label class="chk g-remember"><input type="checkbox" id="remember" '+(rem?'checked':'')+'> Save password</label>'+
     '<button class="g-btn" onclick="doLogin()">Log in</button>'+
@@ -909,12 +909,9 @@ function doLogin(){
   ensureTechUsers();
   if(!db.sites||!db.sites.length) return render('Data load nahi hua hai - page ko refresh karo. Agar phir bhi na khule to Admin se Master upload karwao.');
   var uNorm=u.toLowerCase().replace(/\s+/g,'');
-  for(var tk in db.techUsers){ var tu=db.techUsers[tk];
-    var nameNorm=String(tu.name||tk||'').toLowerCase().replace(/\s+/g,'');
-    if(String(tu.username).toLowerCase()===u.toLowerCase()||nameNorm===uNorm){
-      if(!pwOk(tu.password,p)) return render('Incorrect password');
-      session={role:'tech',card:(techCards(tk)[0]||''),tech:tk}; recordLogin('tech',tk,(db.techUsers[tk]||{}).name||tk); store.set(SKEY,JSON.stringify(session)); render(); return;
-    } }
+  var cand=[]; for(var tk in db.techUsers){ var tu=db.techUsers[tk]; var nameNorm=String(tu.name||tk||'').toLowerCase().replace(/\s+/g,''); if(String(tu.username||'').toLowerCase().replace(/\s+/g,'')===uNorm||nameNorm===uNorm) cand.push(tk); }
+  if(cand.length){ var hit=''; cand.forEach(function(k){ if(!hit&&pwOk(db.techUsers[k].password,p)) hit=k; }); if(!hit) return render('Incorrect password');
+    session={role:'tech',card:(techCards(hit)[0]||''),tech:hit}; try{ recordLogin('tech',hit,(db.techUsers[hit]||{}).name||hit); }catch(e){} try{ store.set(SKEY,JSON.stringify(session)); }catch(e){} render(); return; }
   var card=null;
   var uc=u.replace(/\s+/g,'').toUpperCase(); for(var c in db.users){ if(c&&String(c).replace(/\s+/g,'').toUpperCase()===uc&&db.sites.some(function(x){ return x.card===c&&inStockSet(x); })){ card=c; break; } }
   if(!card) return render('Username / Card number nahi mila. Technician apna Username YA poora Naam daale (dono chalega) - apna Username Admin se poochho, Technician Logins me likha hai. Filler apna Card Number daale.');
@@ -1542,7 +1539,7 @@ function importCsv(){
     });
     if(_rep) db.stockIds=_upIds; else { db.stockIds=db.stockIds||[]; _upIds.forEach(function(x){ if(db.stockIds.indexOf(x)<0) db.stockIds.push(x); }); }
     var sd=document.getElementById('stockDateInput'); if(sd&&sd.value){ db.stockDate=sd.value; } else if(!db.stockDate){ db.stockDate=new Date().toISOString().slice(0,10); }
-    ensureTechUsers(); save(); out.innerHTML='<div class="msg o">'+n+' rows upload hui ('+upd+' update, '+(n-upd)+' nayi). Ab Stock wali sites: <b>'+(db.stockIds||[]).length+'</b> | DB total: <b>'+db.sites.length+'</b>. Stock Date: '+fmtStockDate(db.stockDate)+'. Master data ko chhua nahi gaya.</div>';
+    ensureTechUsers(); db.notifs=db.notifs||[]; db.notifs.unshift({id:'N'+Date.now(),text:'Stock uploaded ('+n+' sites, Stock Date: '+fmtStockDate(db.stockDate)+'). Please check and update your stock.',from:'Admin',to:'all',at:Date.now(),replies:[],readBy:{admin:1}}); save(); out.innerHTML='<div class="msg o">'+n+' rows upload hui ('+upd+' update, '+(n-upd)+' nayi). Ab Stock wali sites: <b>'+(db.stockIds||[]).length+'</b> | DB total: <b>'+db.sites.length+'</b>. Stock Date: '+fmtStockDate(db.stockDate)+'. Master data ko chhua nahi gaya.</div>';
   };
   rd.readAsText(f,'UTF-8');
 }
@@ -1690,7 +1687,7 @@ function fmtDate(ts){ try{ return new Date(ts).toLocaleString('en-IN',{day:'2-di
 function notifForMe(n){ var r=session?session.role:''; if(r==='admin'||r==='viewer') return true; if(!n.to||n.to==='all') return true; if(r==='tech'&&n.to==='tech') return true; if(r===''&&n.to==='filler') return true; if(r==='filler'&&n.to==='filler') return true; return false; }
 function notifUnread(n){ return notifForMe(n)&&!(n.readBy&&n.readBy[myKey()]); }
 function unreadCount(){ return (db.notifs||[]).filter(notifUnread).length; }
-function updateAppBadge(){ var n=unreadCount(); try{ if(navigator.setAppBadge){ if(n>0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } }catch(e){} try{ document.title = n>0 ? '('+n+') EB Master - Notification' : 'EB Master'; }catch(e){} }
+function updateAppBadge(){ if(!session) { try{ if(navigator.clearAppBadge) navigator.clearAppBadge(); }catch(e){} return; } var n=unreadCount(); try{ if(navigator.setAppBadge){ if(n>0) navigator.setAppBadge(n); else navigator.clearAppBadge(); } }catch(e){} try{ document.title = n>0 ? '('+n+') EB Master - Notification' : 'EB Master'; }catch(e){} }
 function toggleNotifs(){ showNotifs=!showNotifs; render(); }
 function sendNotif(){ var el=document.getElementById('nt_text'), toEl=document.getElementById('nt_to'), out=document.getElementById('ntmsg'); var txt=el?el.value.trim():''; if(!txt){ out.innerHTML='<div class="msg e">Message likho</div>'; return; } db.notifs=db.notifs||[]; db.notifs.unshift({id:'N'+Date.now(), text:txt, from:'Admin', to:toEl?toEl.value:'all', at:Date.now(), replies:[], readBy:{admin:1}}); save(); out.innerHTML='<div class="msg o">Message bhej diya - sabke notification me aa gaya.</div>'; render(); }
 function sendNotifReply(id){ var el=document.getElementById('nt_reply_'+id); if(!el) return; var txt=el.value.trim(); if(!txt) return; var n=null; (db.notifs||[]).forEach(function(x){ if(x.id===id) n=x; }); if(!n) return; n.replies=n.replies||[]; n.replies.push({from:myRoleLabel(), who:myKey(), text:txt, at:Date.now()}); n.readBy=n.readBy||{}; n.readBy[myKey()]=1; if(session.role!=='admin'){ delete n.readBy.admin; } else { Object.keys(n.readBy||{}).forEach(function(k){ if(k!=='admin') delete n.readBy[k]; }); } save(); render(); }
@@ -1709,7 +1706,7 @@ function renderInner(err){
   if(session.role==='tech'){ app.innerHTML=techView(); return; }
   app.innerHTML=fillerView(session.card);
 }
-function render(err){ try{ renderInner(err); }catch(e){ try{ var app=document.getElementById('app'); if(app) app.innerHTML='<div class=\'msg\'>Kuch gadbad ho gayi - page ko reload karo.<br><br><button class=\'p\' onclick=\'location.reload()\'>Reload</button></div>'; }catch(e2){} } }
+function render(err){ try{ renderInner(err); }catch(e){ try{ var app=document.getElementById('app'); if(app) app.innerHTML='<div class=\'msg\'>Kuch gadbad ho gayi - page ko reload karo.<br><small>'+String(e&&e.message||e).replace(/</g,'&lt;')+'</small><br><br><button class=\'p\' onclick=\'location.reload()\'>Reload</button></div>'; }catch(e2){} } }
 document.addEventListener('keydown',function(e){
   if(e.key!=='Enter') return;
   var o=document.getElementById('o'); if(o){ verifyOtp(); return; }
