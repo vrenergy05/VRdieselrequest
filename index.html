@@ -892,7 +892,9 @@ function loginReportTab(){ var d=loginReportData(); var total=d.techs.length, lo
 function sendLoginAlert(){ var d=loginReportData(); if(!d.notLogged.length){ alert('Aaj sabhi technicians login kar chuke hain'); return; } var names=d.notLogged.map(function(k){ return (db.techUsers[k]||{}).name||k; }); var todayLbl=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); db.notifs=db.notifs||[]; db.notifs.unshift({id:'N'+Date.now(), text:'Login Alert - Aaj ('+todayLbl+') abhi tak in technicians ne login nahi kiya hai: '+names.join(', ')+'. Kripya jaldi login karke apni reading update karein.', from:'Admin', to:'tech', at:Date.now(), replies:[], readBy:{admin:1}}); save(); alert('Alert bhej diya - sabhi technicians ke notification me aa gaya.'); render(); }
 
 function pwOk(a,b){ a=String(a==null?'':a); b=String(b==null?'':b); return a===b||a===b.trim(); }
-function doLogin(){
+function loginRetry(retried){ if(retried===true||!DB_URL||pending>0) return false; try{ var b=document.querySelector('.vrone-login button[onclick*=doLogin]'); if(b) b.textContent='Checking latest data...'; }catch(e){}
+  fetch(DB_URL.replace(/\/$/,'')+'/db.json').then(function(r){return r.json();}).then(function(d){ if(d&&d.sites&&pending===0) applyRemote(d); doLogin(true); }).catch(function(){ doLogin(true); }); return true; }
+function doLogin(retried){
   var u=document.getElementById('u').value.trim(), p=document.getElementById('p').value;
   var rem=document.getElementById('remember'); if(rem&&rem.checked){ try{ store.set('VR_REMEMBER',JSON.stringify({u:u,p:p})); }catch(e){} } else if(rem){ try{ store.del('VR_REMEMBER'); }catch(e){} }
   if(u.toUpperCase()==='JITENDRA'){
@@ -907,13 +909,15 @@ function doLogin(){
     return;
   }
   ensureTechUsers();
+  if((!db.sites||!db.sites.length)&&loginRetry(retried)) return;
   if(!db.sites||!db.sites.length) return render('Data load nahi hua hai - page ko refresh karo. Agar phir bhi na khule to Admin se Master upload karwao.');
   var uNorm=u.toLowerCase().replace(/\s+/g,'');
   var cand=[]; for(var tk in db.techUsers){ var tu=db.techUsers[tk]; var nameNorm=String(tu.name||tk||'').toLowerCase().replace(/\s+/g,''); if(String(tu.username||'').toLowerCase().replace(/\s+/g,'')===uNorm||nameNorm===uNorm) cand.push(tk); }
-  if(cand.length){ var hit=''; cand.forEach(function(k){ if(!hit&&pwOk(db.techUsers[k].password,p)) hit=k; }); if(!hit) return render('Incorrect password');
+  if(cand.length){ var hit=''; cand.forEach(function(k){ if(!hit&&pwOk(db.techUsers[k].password,p)) hit=k; }); if(!hit){ if(loginRetry(retried)) return; return render('Incorrect password'); }
     session={role:'tech',card:(techCards(hit)[0]||''),tech:hit}; try{ recordLogin('tech',hit,(db.techUsers[hit]||{}).name||hit); }catch(e){} try{ store.set(SKEY,JSON.stringify(session)); }catch(e){} render(); return; }
   var card=null;
   var uc=u.replace(/\s+/g,'').toUpperCase(); for(var c in db.users){ if(c&&String(c).replace(/\s+/g,'').toUpperCase()===uc&&db.sites.some(function(x){ return x.card===c&&inStockSet(x); })){ card=c; break; } }
+  if(!card&&loginRetry(retried)) return;
   if(!card) return render('Username / Card number nahi mila. Technician apna Username YA poora Naam daale (dono chalega) - apna Username Admin se poochho, Technician Logins me likha hai. Filler apna Card Number daale.');
   if(!pwOk(db.users[card].password,p)) return render('Incorrect password');
   session={role:'filler',card:card}; store.set(SKEY,JSON.stringify(session)); render();
